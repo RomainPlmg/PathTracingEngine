@@ -1,6 +1,7 @@
 #include "Application.hpp"
 
 #include <SDL3/SDL.h>
+#include <imgui.h>
 
 #include "Data.hpp"
 #include "Frame.hpp"
@@ -8,9 +9,14 @@
 #include "PathTracingPass.hpp"
 
 Application::Application()
-    : m_Sdl(SDL_INIT_VIDEO), m_Window("Path Tracer", 1280, 720), m_Device(m_Window), m_Renderer(m_Device) {
+    : m_Sdl(SDL_INIT_VIDEO),
+      m_Window("Path Tracer", 1280, 720),
+      m_Device(m_Window),
+      m_Renderer(m_Device),
+      m_ImGui(m_Window, m_Device) {
     auto& pathTrace = m_Renderer.AddPass<PathTracingPass>(m_Device, 1280u, 720u);
     m_Renderer.SetOutput(&pathTrace.GetCanva());
+    m_Renderer.SetImGuiLayer(m_ImGui.GetHandle());
 }
 
 void Application::Run() {
@@ -35,19 +41,27 @@ void Application::ProcessEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         m_Window.HandleEvent(event);
+        m_Renderer.HandleEvent(event);
+        m_ImGui.HandleEvent(event);
     }
 }
 
-void Application::Update(float deltaTime) { m_CameraController.Update(m_Camera, deltaTime); }
+void Application::Update(float deltaTime) {
+    if (!ImGui::GetIO().WantCaptureMouse) {
+        m_CameraController.Update(m_Camera, deltaTime);
+    }
+}
 
 void Application::Render(Frame& frame) {
     if (!frame.HasSwapchain()) {
         return;  // Minimized
     }
 
+    float aspect = static_cast<float>(frame.GetWidth()) / static_cast<float>(frame.GetHeight());
+
     CameraUniforms cameraData{};
     cameraData.view = m_Camera.GetView();
-    cameraData.proj = m_Camera.GetProj(16.0 / 9.0);
+    cameraData.proj = m_Camera.GetProj(aspect);
     cameraData.invView = glm::inverse(cameraData.view);
     cameraData.invProj = glm::inverse(cameraData.proj);
     cameraData.position = m_Camera.GetPosition();
@@ -60,6 +74,9 @@ void Application::Render(Frame& frame) {
     FrameData data;
     data.Set<CameraUniforms>(cameraData);
     data.Set<FrameUniforms>(frameData);
+
+    m_ImGui.BeginFrame();
+    m_ImGui.DrawSettingPanel();
 
     m_Renderer.RenderFrame(frame, data);
 

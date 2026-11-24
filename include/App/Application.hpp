@@ -3,6 +3,7 @@
 #include "Camera.hpp"
 #include "CameraController.hpp"
 #include "GpuDevice.hpp"
+#include "ImGuiPass.hpp"
 #include "Renderer.hpp"
 #include "SdlContext.hpp"
 #include "Window.hpp"
@@ -26,5 +27,6 @@ class Application {
     Renderer m_Renderer;
     Camera m_Camera;
     CameraController m_CameraController;
+    ImGuiPass m_ImGui;
     uint64_t m_FrameIndex = 0;
 };

@@ -1,7 +1,7 @@
 file(GLOB SRC "*.cpp")
 
 add_library(Renderer STATIC ${SRC})
-target_link_libraries(Renderer PRIVATE Core Platform Gpu PUBLIC glm::glm)
+target_link_libraries(Renderer PRIVATE Core Platform Gpu imgui PUBLIC glm::glm)
 target_include_directories(Renderer PUBLIC ${PROJECT_SOURCE_DIR}/include/Renderer)
 
 # ============================================================================

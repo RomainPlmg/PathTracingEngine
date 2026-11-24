@@ -1,4 +1,6 @@
 .cache/
+.idea/
+cmake-build*
 build/
 **/*.spv
 **/*.dxil

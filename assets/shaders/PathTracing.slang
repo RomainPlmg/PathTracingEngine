@@ -18,13 +18,13 @@ Ray AcquireRay(float2 uv) {
     float4 viewPos = mul(InvProj, float4(uv, 1.0, 1.0));  // Convert from clip space to view space
     viewPos /= viewPos.w;
 
-    float4 worldPos = mul(InvView, viewPos);
+    float4 worldPos = mul(InvView, viewPos);  // Convert from view space to world space
 
     return { Position, normalize(worldPos.xyz - Position) };
 }
 
 // TEST
-static Sphere TEST_SPHERE = { float3(0.0, 0.0, -5.0), 1.0 };
+static Sphere TEST_SPHERE = { float3(0.0, 0.0, 5.0), 1.0 };
 
 [shader("compute")]
 [numthreads(16, 16, 1)]

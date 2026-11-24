@@ -8,7 +8,7 @@ class Texture2D {
    public:
     Texture2D(const GpuDevice& device, uint32_t width, uint32_t height, SDL_GPUTextureUsageFlags usage,
               SDL_GPUTextureFormat format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM);
-    Texture2D(const GpuDevice& device, SDL_GPUTextureCreateInfo info);
+    Texture2D(const GpuDevice& device, const SDL_GPUTextureCreateInfo& info);
 
     ~Texture2D();
     Texture2D(const Texture2D&) = delete;
@@ -17,12 +17,13 @@ class Texture2D {
     Texture2D& operator=(Texture2D&&) noexcept;
 
     [[nodiscard]] SDL_GPUTexture* GetHandle() const noexcept { return m_Handle; }
-    [[nodiscard]] uint32_t GetWidth() const noexcept { return m_Width; }
-    [[nodiscard]] uint32_t GetHeight() const noexcept { return m_Height; }
+    [[nodiscard]] uint32_t GetWidth() const noexcept { return m_Info.width; }
+    [[nodiscard]] uint32_t GetHeight() const noexcept { return m_Info.height; }
+
+    void Resize(uint32_t width, uint32_t height);
 
    private:
     const GpuDevice& m_Device;
     SDL_GPUTexture* m_Handle = nullptr;
-    uint32_t m_Width = 0;
-    uint32_t m_Height = 0;
+    SDL_GPUTextureCreateInfo m_Info{};
 };

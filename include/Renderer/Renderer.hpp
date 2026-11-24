@@ -1,5 +1,7 @@
 #pragma once
 
+#include <SDL3/SDL.h>
+
 #include <concepts>
 #include <memory>
 #include <utility>
@@ -10,6 +12,7 @@
 class GpuDevice;
 class Frame;
 class Texture2D;
+class ImGuiLayer;
 
 class Renderer {
    public:
@@ -24,8 +27,10 @@ class Renderer {
     }
 
     void SetOutput(const Texture2D* texture) { m_Output = texture; }
+    void SetImGuiLayer(const ImGuiLayer* imgui) { m_ImGui = imgui; }
 
     void RenderFrame(Frame& frame, const FrameData& data);
+    void HandleEvent(const SDL_Event& event);
 
     [[nodiscard]] const GpuDevice& GetDevice() const { return m_Device; }
 
@@ -33,4 +38,5 @@ class Renderer {
     const GpuDevice& m_Device;
     std::vector<std::unique_ptr<RenderPass>> m_Passes;
     const Texture2D* m_Output = nullptr;
+    const ImGuiLayer* m_ImGui = nullptr;
 };

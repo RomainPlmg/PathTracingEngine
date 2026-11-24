@@ -30,3 +30,7 @@ void PathTracingPass::Execute(Frame& frame, const FrameData& data) {
     encoder.PushUniform(1, data.Get<FrameUniforms>());
     encoder.DispatchThreads(m_Canvas.GetWidth(), m_Canvas.GetHeight());
 }
+
+void PathTracingPass::OnResize(uint32_t width, uint32_t height) {
+    m_Canvas.Resize(width, height);
+}

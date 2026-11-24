@@ -1,7 +1,7 @@
 file(GLOB SRC "*.cpp")
 
 add_executable(PathTracer ${SRC})
-target_link_libraries(PathTracer PRIVATE Renderer Gpu Platform Core)
+target_link_libraries(PathTracer PRIVATE Renderer Gpu Platform Core imgui)
 target_include_directories(PathTracer PUBLIC ${PROJECT_SOURCE_DIR}/include/App)
 
 if (NOT SDL3_FOUND)

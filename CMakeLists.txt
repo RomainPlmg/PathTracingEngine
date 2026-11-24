@@ -52,6 +52,30 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glm)
 
+# IMGUI
+FetchContent_Declare(
+        imgui
+        GIT_REPOSITORY https://github.com/ocornut/imgui.git
+        GIT_TAG v1.93.0
+        GIT_SHALLOW TRUE
+        GIT_PROGRESS TRUE
+)
+FetchContent_MakeAvailable(imgui)
+
+# Create imgui target
+file(GLOB IMGUI_SRC
+    ${imgui_SOURCE_DIR}/*.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
+)
+
+add_library(imgui STATIC ${IMGUI_SRC})
+target_link_libraries(imgui PUBLIC SDL3::SDL3)
+target_include_directories(imgui PUBLIC
+    ${imgui_SOURCE_DIR}
+    ${imgui_SOURCE_DIR}/backends
+)
+
 add_subdirectory(src/App)
 add_subdirectory(src/Core)
 add_subdirectory(src/Gpu)
