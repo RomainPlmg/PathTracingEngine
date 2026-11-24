@@ -12,7 +12,7 @@ void CameraController::Update(Camera& camera, float deltaTime) {
         Input::GetMousePosition(&mousePos.x, &mousePos.y);
         glm::vec2 mouseOffset = (m_LastMousePos - mousePos) * m_Sensitivity * deltaTime;
         camera.SetYaw(camera.GetYaw() - mouseOffset.x);
-        auto pitch = camera.GetPitch() + mouseOffset.y;
+        auto pitch = camera.GetPitch() - mouseOffset.y;
 
         // Make sure that when pitch is out of bounds, screen doesn't get flipped
         pitch = std::min(pitch, 89.0f);

@@ -25,7 +25,7 @@ class Renderer {
 
     void SetOutput(const Texture2D* texture) { m_Output = texture; }
 
-    void RenderFrame(Frame& frame, const RenderView& view);
+    void RenderFrame(Frame& frame, const FrameData& data);
 
     [[nodiscard]] const GpuDevice& GetDevice() const { return m_Device; }
 

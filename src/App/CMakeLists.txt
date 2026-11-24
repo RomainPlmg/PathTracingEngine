@@ -24,8 +24,12 @@ else ()
     target_compile_options(PathTracer PRIVATE -Wall -Wextra -Wpedantic)
 endif ()
 
-add_custom_command(TARGET PathTracer POST_BUILD
+file(GLOB_RECURSE ASSET_FILES "${CMAKE_SOURCE_DIR}/assets/*")
+
+add_custom_target(CopyAssets ALL
         COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/assets
         $<TARGET_FILE_DIR:PathTracer>/assets
+        DEPENDS ${ASSET_FILES}
 )
+add_dependencies(PathTracer CopyAssets)

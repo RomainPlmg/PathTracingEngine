@@ -2,9 +2,10 @@
 
 #include <SDL3/SDL.h>
 
+#include "Data.hpp"
 #include "Frame.hpp"
+#include "FrameData.hpp"
 #include "PathTracingPass.hpp"
-#include "RenderView.hpp"
 
 Application::Application()
     : m_Sdl(SDL_INIT_VIDEO), m_Window("Path Tracer", 1280, 720), m_Device(m_Window), m_Renderer(m_Device) {
@@ -34,7 +35,6 @@ void Application::ProcessEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         m_Window.HandleEvent(event);
-        // TODO: forward to input handling
     }
 }
 
@@ -45,16 +45,23 @@ void Application::Render(Frame& frame) {
         return;  // Minimized
     }
 
-    RenderView view{};
-    view.view = m_Camera.GetView();
-    view.proj = m_Camera.GetProj(16.0 / 9.0);
-    view.invView = glm::inverse(view.view);
-    view.invProj = glm::inverse(view.proj);
-    view.position = m_Camera.GetPosition();
-    view.time = (SDL_NS_TO_SECONDS(static_cast<float>(SDL_GetTicksNS())));
-    view.frameIndex = m_FrameIndex;
+    CameraUniforms cameraData{};
+    cameraData.view = m_Camera.GetView();
+    cameraData.proj = m_Camera.GetProj(16.0 / 9.0);
+    cameraData.invView = glm::inverse(cameraData.view);
+    cameraData.invProj = glm::inverse(cameraData.proj);
+    cameraData.position = m_Camera.GetPosition();
 
-    m_Renderer.RenderFrame(frame, view);
+    FrameUniforms frameData{};
+    frameData.windowSize = {frame.GetWidth(), frame.GetHeight()};
+    frameData.time = SDL_NS_TO_SECONDS(static_cast<double>(SDL_GetTicksNS()));
+    frameData.frameIndex = m_FrameIndex;
+
+    FrameData data;
+    data.Set<CameraUniforms>(cameraData);
+    data.Set<FrameUniforms>(frameData);
+
+    m_Renderer.RenderFrame(frame, data);
 
     m_FrameIndex++;
 }

@@ -1,11 +1,11 @@
 #pragma once
 
 class Frame;
-struct RenderView;
+class FrameData;
 
 class RenderPass {
    public:
     virtual ~RenderPass() = default;
 
-    virtual void Execute(Frame& frame, const RenderView& view) = 0;
+    virtual void Execute(Frame& frame, const FrameData& data) = 0;
 };

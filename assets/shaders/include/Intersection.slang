@@ -1,4 +1,4 @@
-#include "Types.slang"
+import Types;
 
 float HitSphere(Ray ray, Sphere sphere) {
     /**************************************/
