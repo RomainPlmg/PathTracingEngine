@@ -1,14 +1,17 @@
 import Intersection;
 import Types;
 
-RWTexture2D<float4> Canvas : register(u0, space1);
+[[vk::binding(0, 1)]]
+RWTexture2D<float4> Canvas;
 
-cbuffer Camera : register(b0, space2) {
+[[vk::binding(0, 2)]]
+cbuffer Camera {
     float4x4 View, Proj, InvView, InvProj;
     float3 Position;
 }
 
-cbuffer Frame : register(b1, space2) {
+[[vk::binding(1, 2)]]
+cbuffer Frame {
     float2 WindowSize;
     float Time;
     uint32_t FrameIndex;
@@ -28,7 +31,7 @@ static Sphere TEST_SPHERE = { float3(0.0, 0.0, 5.0), 1.0 };
 
 [shader("compute")]
 [numthreads(16, 16, 1)]
-void main(uint3 id: SV_DispatchThreadID) {
+void PathTraceMain(uint3 id: SV_DispatchThreadID) {
     uint w, h;
     Canvas.GetDimensions(w, h);
     if (id.x >= w || id.y >= h)

@@ -1,7 +1,7 @@
 file(GLOB SRC "*.cpp")
 
 add_library(Platform STATIC ${SRC})
-target_link_libraries(Platform PRIVATE Core PUBLIC SDL3::SDL3)
+target_link_libraries(Platform PRIVATE Core SDL3_shadercross::SDL3_shadercross PUBLIC SDL3::SDL3)
 target_include_directories(Platform PUBLIC ${PROJECT_SOURCE_DIR}/include/Platform)
 
 # ============================================================================

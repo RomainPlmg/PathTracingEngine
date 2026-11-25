@@ -1,5 +1,7 @@
 #include "GpuDevice.hpp"
 
+#include <SDL3_shadercross/SDL_shadercross.h>
+
 #include "Frame.hpp"
 #include "Log.hpp"
 #include "SdlError.hpp"
@@ -12,9 +14,9 @@ GpuDevice::GpuDevice(Window& window) : m_Window(window) {
     constexpr bool debugMode = false;
 #endif
 
-    m_Handle = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL, debugMode, nullptr);
+    m_Handle = SDL_CreateGPUDevice(SDL_ShaderCross_GetSPIRVShaderFormats(), debugMode, nullptr);
     if (!m_Handle) {
-        ThrowSdlError("SDL_CreateGPUDevice (vulkan) failed");
+        ThrowSdlError("SDL_CreateGPUDevice failed");
     }
 
     if (!SDL_ClaimWindowForGPUDevice(m_Handle, m_Window.GetHandle())) {

@@ -1,67 +1,49 @@
 #include "ComputePipeline.hpp"
 
+#include <SDL3_shadercross/SDL_shadercross.h>
+
 #include <stdexcept>
 #include <utility>
 
 #include "GpuDevice.hpp"
 #include "Log.hpp"
+#include "SdlError.hpp"
+#include "Utils.hpp"
 
 ComputePipeline::ComputePipeline(const GpuDevice& device, const std::filesystem::path& shaderPath,
-                                 ComputeShaderInfo shaderInfo)
-    : m_Device(device),
-      m_ThreadCountX(shaderInfo.threadcountX),
-      m_ThreadCountY(shaderInfo.threadcountY),
-      m_ThreadCountZ(shaderInfo.threadcountZ) {
-    SDL_GPUComputePipelineCreateInfo sdlInfo{};
-    sdlInfo.format = SDL_GPU_SHADERFORMAT_DXIL;
-    sdlInfo.num_readonly_storage_buffers = shaderInfo.roStorageBuffers;
-    sdlInfo.num_readonly_storage_textures = shaderInfo.roStorageTextures;
-    sdlInfo.num_readwrite_storage_buffers = shaderInfo.storageBuffers;
-    sdlInfo.num_readwrite_storage_textures = shaderInfo.storageTextures;
-    sdlInfo.num_uniform_buffers = shaderInfo.uniformBuffers;
-    sdlInfo.num_samplers = shaderInfo.samplers;
-
+                                 std::string_view entryPoint)
+    : m_Device(device) {
     /* Check entry point */
-    if (!shaderInfo.entryPoint || shaderInfo.entryPoint[0] == '\0') {
+    if (entryPoint.empty() || entryPoint[0] == '\0') {
         throw std::runtime_error("Requested compute shader's entrypoint is invalid");
     }
-    sdlInfo.entrypoint = shaderInfo.entryPoint;
 
-    /* Check thread groups */
-    if (!shaderInfo.threadcountX || !shaderInfo.threadcountY || !shaderInfo.threadcountZ) {
-        throw std::runtime_error("Requested thread group is invalid");
+    auto code = Utils::LoadRawFile(shaderPath);
+
+    auto* meta = SDL_ShaderCross_ReflectComputeSPIRV(reinterpret_cast<uint8_t*>(code->data()), code->size(), 0);
+    if (!meta) {
+        ThrowSdlError("SDL_ShaderCross_ReflectComputeSPIRV failed");
     }
 
-    sdlInfo.threadcount_x = shaderInfo.threadcountX;
-    sdlInfo.threadcount_y = shaderInfo.threadcountY;
-    sdlInfo.threadcount_z = shaderInfo.threadcountZ;
+    m_ThreadCountX = meta->threadcount_x;
+    m_ThreadCountY = meta->threadcount_y;
+    m_ThreadCountZ = meta->threadcount_z;
 
-    /* Check the format of the byte code */
-    const auto requested = static_cast<Uint32>(sdlInfo.format);
-    const auto supported = static_cast<Uint32>(SDL_GetGPUShaderFormats(device.GetHandle()));
+    SDL_ShaderCross_SPIRV_Info info{};
+    info.bytecode = reinterpret_cast<uint8_t*>(code->data());
+    info.bytecode_size = code->size();
+    info.entrypoint = entryPoint.data();
+    info.shader_stage = SDL_SHADERCROSS_SHADERSTAGE_COMPUTE;
 
-    if (requested == 0 || (requested & (requested - 1)) != 0 || (supported & requested) == 0) {
-        throw std::runtime_error("Requested compute shader format is invalid with the  GPU device capabilities");
-    }
+    m_Handle = SDL_ShaderCross_CompileComputePipelineFromSPIRV(device.GetHandle(), &info, meta, 0);
 
-    size_t codeSize = 0;
-    auto* code = SDL_LoadFile(shaderPath.string().c_str(), &codeSize);
-
-    if (!code) {
-        LOG_ERROR("{}", SDL_GetError());
-        throw std::runtime_error("Fail to load file.");
-    }
-
-    sdlInfo.code = static_cast<const uint8_t*>(code);
-    sdlInfo.code_size = codeSize;
-
-    m_Handle = SDL_CreateGPUComputePipeline(device.GetHandle(), &sdlInfo);
-    SDL_free(code);
+    SDL_free(meta);
 
     if (!m_Handle) {
-        LOG_ERROR("{}", SDL_GetError());
-        throw std::runtime_error("Fail to create compute pipeline object.");
+        ThrowSdlError("SDL_ShaderCross_CompileComputePipelineFromSPIRV failed");
     }
+
+    LOG_INFO("Compute pipeline created for {}", shaderPath.string());
 }
 
 ComputePipeline::ComputePipeline(ComputePipeline&& other) noexcept

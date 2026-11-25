@@ -11,13 +11,8 @@ PathTracingPass::PathTracingPass(const GpuDevice& device, uint32_t width, uint32
     : m_Canvas(device, width, height,
                SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET |
                    SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_READ | SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE) {
-    ComputeShaderInfo shaderInfo{};
-    shaderInfo.storageTextures = 1;
-    shaderInfo.uniformBuffers = 2;
-    shaderInfo.threadcountX = 16;
-    shaderInfo.threadcountY = 16;
 
-    m_Pipeline = std::make_unique<ComputePipeline>(device, "./assets/shaders/PathTracing.dxil", shaderInfo);
+    m_Pipeline = std::make_unique<ComputePipeline>(device, "./shaders/PathTracing.spv", "PathTraceMain");
 }
 
 void PathTracingPass::Execute(Frame& frame, const FrameData& data) {

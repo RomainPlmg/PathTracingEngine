@@ -12,6 +12,12 @@ if (NOT SDL3_FOUND)
     )
 endif ()
 
+add_slang_shader(PathTracer
+        SOURCE ${CMAKE_SOURCE_DIR}/shaders/PathTracing.slang
+        ENTRY PathTraceMain
+        INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/shaders/include
+)
+
 # ============================================================================
 # Compilation properties
 # ============================================================================

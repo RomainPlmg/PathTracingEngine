@@ -32,6 +32,22 @@ if (NOT SDL3_FOUND)
     FetchContent_MakeAvailable(SDL3)
 endif ()
 
+# SDL_SHADERCROSS
+FetchContent_Declare(
+        SDL_Shadercross
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
+        GIT_TAG 1ff05bec573988a98ef9e0260b4da44f512b8367
+        GIT_SHALLOW TRUE
+        GIT_PROGRESS TRUE
+)
+set(SDLSHADERCROSS_STATIC ON CACHE BOOL "" FORCE)
+set(SDLSHADERCROSS_SHARED OFF CACHE BOOL "" FORCE)
+set(SDLSHADERCROSS_CLI OFF CACHE BOOL "" FORCE)
+set(SDLSHADERCROSS_INSTALL OFF CACHE BOOL "" FORCE)
+set(SDLSHADERCROSS_VENDORED ON CACHE BOOL "" FORCE)
+set(SDLSHADERCROSS_DXC OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(SDL_Shadercross)
+
 # SPDLOG
 FetchContent_Declare(
         spdlog
@@ -75,6 +91,8 @@ target_include_directories(imgui PUBLIC
     ${imgui_SOURCE_DIR}
     ${imgui_SOURCE_DIR}/backends
 )
+
+include(${CMAKE_SOURCE_DIR}/cmake/Shaders.cmake)
 
 add_subdirectory(src/App)
 add_subdirectory(src/Core)
