@@ -2,6 +2,7 @@
 
 #include "Camera.hpp"
 #include "CameraController.hpp"
+#include "Data.hpp"
 #include "GpuDevice.hpp"
 #include "ImGuiPass.hpp"
 #include "Renderer.hpp"
@@ -28,7 +29,8 @@ class Application {
     Renderer m_Renderer;
     Camera m_Camera;
     CameraController m_CameraController;
+    CameraUniforms m_CameraState;
     ImGuiPass m_ImGui;
-    uint64_t m_FrameIndex = 0;
+    uint64_t m_SampleCount = 0;
     Scene m_Scene;
 };

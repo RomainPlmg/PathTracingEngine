@@ -3,10 +3,14 @@
 #include <SDL3/SDL.h>
 #include <imgui.h>
 
+#include <cstring>
+
 #include "Data.hpp"
 #include "Frame.hpp"
 #include "FrameData.hpp"
 #include "PathTracingPass.hpp"
+#include "SDL3/SDL_events.h"
+
 
 Application::Application()
     : m_Sdl(SDL_INIT_VIDEO),
@@ -41,6 +45,10 @@ void Application::Run() {
 void Application::ProcessEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
+            m_SampleCount = 0;
+        }
+
         m_Window.HandleEvent(event);
         m_Renderer.HandleEvent(event);
         m_ImGui.HandleEvent(event);
@@ -60,20 +68,26 @@ void Application::Render(Frame& frame) {
 
     float aspect = static_cast<float>(frame.GetWidth()) / static_cast<float>(frame.GetHeight());
 
-    CameraUniforms cameraData{};
-    cameraData.view = m_Camera.GetView();
-    cameraData.proj = m_Camera.GetProj(aspect);
-    cameraData.invView = glm::inverse(cameraData.view);
-    cameraData.invProj = glm::inverse(cameraData.proj);
-    cameraData.position = m_Camera.GetPosition();
+    CameraUniforms cameraState{};
+    cameraState.view = m_Camera.GetView();
+    cameraState.proj = m_Camera.GetProj(aspect);
+    cameraState.invView = glm::inverse(cameraState.view);
+    cameraState.invProj = glm::inverse(cameraState.proj);
+    cameraState.position = m_Camera.GetPosition();
+
+    if (std::memcmp(&cameraState, &m_CameraState, sizeof(m_CameraState)) != 0) {
+        m_SampleCount = 0;
+    }
+
+    m_CameraState = cameraState;
 
     FrameUniforms frameData{};
     frameData.time = SDL_NS_TO_SECONDS(static_cast<double>(SDL_GetTicksNS()));
-    frameData.frameIndex = m_FrameIndex;
+    frameData.sampleCount = m_SampleCount;
     frameData.nbSpheres = m_Scene.GetSpheres().size();
 
     FrameData data;
-    data.Set<CameraUniforms>(cameraData);
+    data.Set<CameraUniforms>(m_CameraState);
     data.Set<FrameUniforms>(frameData);
     data.Set<Scene>(m_Scene);
 
@@ -82,5 +96,5 @@ void Application::Render(Frame& frame) {
 
     m_Renderer.RenderFrame(frame, data);
 
-    m_FrameIndex++;
+    m_SampleCount++;
 }

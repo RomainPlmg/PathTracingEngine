@@ -17,7 +17,7 @@ cbuffer Camera {
 [[vk::binding(1, 2)]]
 cbuffer Frame {
     float Time;
-    uint FrameIndex;
+    uint SampleCount;
     uint NbSpheres;
 }
 
@@ -38,7 +38,13 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
     if (id.x >= w || id.y >= h)
         return;
 
-    float2 uv = ((id.xy + 0.5) / float2(w, h)) * 2.0 - 1.0;
+    uint randomState = (id.y * w + id.x);
+    randomState = Pcg32(randomState);
+    randomState ^= SampleCount;
+    randomState = Pcg32(randomState);
+
+    float2 jitter = float2(Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
+    float2 uv = ((id.xy + jitter) / float2(w, h)) * 2.0 - 1.0;
 
     Ray ray = AcquireRay(uv);
 
@@ -52,11 +58,11 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
         }
     }
 
-    // float3 c = info.dist >= 0 ? abs(info.normal) : float3(0.0);
-    uint randomState = (id.y * w + id.x);
-    randomState = Pcg32(randomState);
-    randomState ^= FrameIndex;
-    randomState = Pcg32(randomState);
+    float3 c = info.dist >= 0 ? abs(info.normal) : float3(0.0);
 
-    Canvas[id.xy] = float4(float3(Pcg32ToFloat(randomState)), 1.0);
+    // Accumulation
+    float3 oldColor = Canvas[id.xy].rgb;
+    float3 newColor = lerp(oldColor, c, 1.0 / (SampleCount + 1));
+
+    Canvas[id.xy] = float4(newColor, 1.0);
 }

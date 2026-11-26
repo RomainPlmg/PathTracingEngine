@@ -11,7 +11,7 @@ struct CameraUniforms {
 
 struct FrameUniforms {
     float time;
-    uint32_t frameIndex;
+    uint32_t sampleCount;
     uint32_t nbSpheres;
 };
 
