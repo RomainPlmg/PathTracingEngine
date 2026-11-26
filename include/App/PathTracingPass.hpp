@@ -6,14 +6,18 @@
 
 #include "Camera.hpp"
 #include "ComputePipeline.hpp"
+#include "GpuBuffer.hpp"
 #include "RenderPass.hpp"
 #include "Texture2D.hpp"
 
+class GpuDevice;
 class Window;
 
 class PathTracingPass final : public RenderPass {
    public:
     PathTracingPass(const GpuDevice& device, uint32_t width, uint32_t height);
+
+    void Prepare(UploadQueue& uploads, const FrameData& data) override;
 
     void Execute(Frame& frame, const FrameData& data) override;
 
@@ -22,6 +26,10 @@ class PathTracingPass final : public RenderPass {
     [[nodiscard]] const Texture2D& GetCanva() const { return m_Canvas; }
 
    private:
+    const GpuDevice& m_Device;
     Texture2D m_Canvas;
     std::unique_ptr<ComputePipeline> m_Pipeline;
+    GpuBuffer m_Spheres;
+    uint64_t m_UploadedVersion = 0;
+    uint32_t m_SphereCount = 0;
 };

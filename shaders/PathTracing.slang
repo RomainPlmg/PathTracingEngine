@@ -1,5 +1,9 @@
 import Intersection;
 import Types;
+import Random;
+
+[[vk::binding(0, 0)]]
+StructuredBuffer<Sphere> Spheres;
 
 [[vk::binding(0, 1)]]
 RWTexture2D<float4> Canvas;
@@ -12,9 +16,9 @@ cbuffer Camera {
 
 [[vk::binding(1, 2)]]
 cbuffer Frame {
-    float2 WindowSize;
     float Time;
-    uint32_t FrameIndex;
+    uint FrameIndex;
+    uint NbSpheres;
 }
 
 Ray AcquireRay(float2 uv) {
@@ -26,9 +30,6 @@ Ray AcquireRay(float2 uv) {
     return { Position, normalize(worldPos.xyz - Position) };
 }
 
-// TEST
-static Sphere TEST_SPHERE = { float3(0.0, 0.0, 5.0), 1.0 };
-
 [shader("compute")]
 [numthreads(16, 16, 1)]
 void PathTraceMain(uint3 id: SV_DispatchThreadID) {
@@ -37,11 +38,25 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
     if (id.x >= w || id.y >= h)
         return;
 
-    float2 uv = (id.xy / float2(w, h)) * 2.0 - 1.0;
+    float2 uv = ((id.xy + 0.5) / float2(w, h)) * 2.0 - 1.0;
 
     Ray ray = AcquireRay(uv);
-    float t = HitSphere(ray, TEST_SPHERE);
 
-    float3 c = t >= 0 ? float3(1.0) : float3(0.0);
-    Canvas[id.xy] = float4(c, 1.0);
+    HitInfo info = {};
+    info.dist = 1e30;
+    for (var i = 0; i < NbSpheres; i++) {
+        HitInfo newInfo = HitSphere(ray, Spheres[i]);
+
+        if (newInfo.dist >= 0 && newInfo.dist <= info.dist) {
+            info = newInfo;
+        }
+    }
+
+    // float3 c = info.dist >= 0 ? abs(info.normal) : float3(0.0);
+    uint randomState = (id.y * w + id.x);
+    randomState = Pcg32(randomState);
+    randomState ^= FrameIndex;
+    randomState = Pcg32(randomState);
+
+    Canvas[id.xy] = float4(float3(Pcg32ToFloat(randomState)), 1.0);
 }

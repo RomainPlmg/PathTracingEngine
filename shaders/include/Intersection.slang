@@ -1,13 +1,13 @@
 import Types;
 
-float HitSphere(Ray ray, Sphere sphere) {
+HitInfo HitSphere(Ray ray, Sphere sphere) {
     /**************************************/
     /* Check intersection with the sphere */
     /**************************************/
-    /* 
+    /*
        Ray equation -> P(t) = O + tD (O - origin, D - direction, t - distance from the ray origin to the sphere)
        Sphere equation -> All points P at the exact same distance R from the center C
-       So ||P-C|| = R (Vector norm) 
+       So ||P-C|| = R (Vector norm)
 
        We want to find t:
        ||P-C|| = R
@@ -34,17 +34,22 @@ float HitSphere(Ray ray, Sphere sphere) {
        del > 0 -> Two solutions, the ray passes through the sphere
     */
 
+    HitInfo info;
+
     float3 oc = ray.origin - sphere.center;
     float a = dot(ray.direction, ray.direction);
     float b = 2 * dot(ray.direction, oc);
     float c = dot(oc, oc) - sphere.radius * sphere.radius;
 
     float delta = b * b - 4 * a * c;
-    if (delta < 0) { // No solution
-        return -1;
-    } else {
-        float t = (-b - sqrt(delta)) / 2 * a;
-        if (t < 0) return -1; // The sphere is behind us
-        return t;
+    if (delta < 0) {  // No solution
+        info.dist = -1.0;
+        return info;
     }
+
+    info.dist = (-b - sqrt(delta)) / 2 * a;
+    info.point = ray.origin + ray.direction * info.dist;
+    info.normal = normalize(info.point - sphere.center);
+
+    return info;
 }

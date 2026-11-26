@@ -5,7 +5,7 @@
 
 Texture2D::Texture2D(const GpuDevice& device, const uint32_t width, const uint32_t height,
                      SDL_GPUTextureUsageFlags usage, const SDL_GPUTextureFormat format)
-    : m_Device(device) {
+    : m_Device(device.GetHandle()) {
     m_Info.type = SDL_GPU_TEXTURETYPE_2D;
     m_Info.format = format;
     m_Info.usage = usage;
@@ -23,18 +23,18 @@ Texture2D::Texture2D(const GpuDevice& device, const uint32_t width, const uint32
 }
 
 Texture2D::Texture2D(const GpuDevice& device, const SDL_GPUTextureCreateInfo& info)
-    : m_Device(device), m_Handle(SDL_CreateGPUTexture(device.GetHandle(), &info)), m_Info(info) {}
+    : m_Device(device.GetHandle()), m_Handle(SDL_CreateGPUTexture(device.GetHandle(), &info)), m_Info(info) {}
 
 Texture2D::~Texture2D() {
     if (m_Handle) {
-        SDL_ReleaseGPUTexture(m_Device.GetHandle(), m_Handle);
+        SDL_ReleaseGPUTexture(m_Device, m_Handle);
     }
 }
 
 Texture2D& Texture2D::operator=(Texture2D&& other) noexcept {
     if (this != &other) {
         if (m_Handle) {
-            SDL_ReleaseGPUTexture(m_Device.GetHandle(), m_Handle);
+            SDL_ReleaseGPUTexture(m_Device, m_Handle);
         }
         m_Handle = other.m_Handle;
         other.m_Handle = nullptr;
@@ -51,12 +51,12 @@ void Texture2D::Resize(uint32_t width, uint32_t height) {
     info.width = width;
     info.height = height;
 
-    SDL_GPUTexture* newHandle = SDL_CreateGPUTexture(m_Device.GetHandle(), &info);
+    SDL_GPUTexture* newHandle = SDL_CreateGPUTexture(m_Device, &info);
     if (!m_Handle) {
         ThrowSdlError("SDL_CreateGPUTexture failed");
     }
 
-    SDL_ReleaseGPUTexture(m_Device.GetHandle(), m_Handle);
+    SDL_ReleaseGPUTexture(m_Device, m_Handle);
     m_Handle = newHandle;
     m_Info = info;
 }

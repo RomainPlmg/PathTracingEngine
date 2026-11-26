@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "RenderPass.hpp"
+#include "UploadQueue.hpp"
 
 class GpuDevice;
 class Frame;
@@ -37,6 +38,7 @@ class Renderer {
    private:
     const GpuDevice& m_Device;
     std::vector<std::unique_ptr<RenderPass>> m_Passes;
+    UploadQueue m_Uploads;
     const Texture2D* m_Output = nullptr;
     const ImGuiLayer* m_ImGui = nullptr;
 };

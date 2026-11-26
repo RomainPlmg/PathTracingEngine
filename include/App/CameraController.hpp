@@ -11,5 +11,5 @@ class CameraController {
 
    private:
     glm::vec2 m_LastMousePos{};
-    float m_Sensitivity = 50.0f;
+    float m_Sensitivity = 30.0f;
 };

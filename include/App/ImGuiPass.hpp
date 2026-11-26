@@ -19,5 +19,6 @@ class ImGuiPass {
    private:
     ImGuiLayer m_Handle;
 
+    std::string m_APIName;
     std::string m_GPUName;
 };

@@ -5,6 +5,7 @@
 #include "GpuDevice.hpp"
 #include "ImGuiPass.hpp"
 #include "Renderer.hpp"
+#include "Scene.hpp"
 #include "SdlContext.hpp"
 #include "Window.hpp"
 
@@ -29,4 +30,5 @@ class Application {
     CameraController m_CameraController;
     ImGuiPass m_ImGui;
     uint64_t m_FrameIndex = 0;
+    Scene m_Scene;
 };

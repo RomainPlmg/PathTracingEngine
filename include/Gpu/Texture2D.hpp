@@ -23,7 +23,7 @@ class Texture2D {
     void Resize(uint32_t width, uint32_t height);
 
    private:
-    const GpuDevice& m_Device;
+    SDL_GPUDevice* m_Device = nullptr;
     SDL_GPUTexture* m_Handle = nullptr;
     SDL_GPUTextureCreateInfo m_Info{};
 };

@@ -10,9 +10,9 @@ struct CameraUniforms {
 };
 
 struct FrameUniforms {
-    glm::vec2 windowSize;
     float time;
-    uint64_t frameIndex;
+    uint32_t frameIndex;
+    uint32_t nbSpheres;
 };
 
 struct GUIData {

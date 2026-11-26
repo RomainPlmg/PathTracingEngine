@@ -13,7 +13,8 @@ Application::Application()
       m_Window("Path Tracer", 1280, 720),
       m_Device(m_Window),
       m_Renderer(m_Device),
-      m_ImGui(m_Window, m_Device) {
+      m_ImGui(m_Window, m_Device),
+      m_Scene(Scene::CreateDefaultScene()) {
     auto& pathTrace = m_Renderer.AddPass<PathTracingPass>(m_Device, 1280u, 720u);
     m_Renderer.SetOutput(&pathTrace.GetCanva());
     m_Renderer.SetImGuiLayer(m_ImGui.GetHandle());
@@ -67,13 +68,14 @@ void Application::Render(Frame& frame) {
     cameraData.position = m_Camera.GetPosition();
 
     FrameUniforms frameData{};
-    frameData.windowSize = {frame.GetWidth(), frame.GetHeight()};
     frameData.time = SDL_NS_TO_SECONDS(static_cast<double>(SDL_GetTicksNS()));
     frameData.frameIndex = m_FrameIndex;
+    frameData.nbSpheres = m_Scene.GetSpheres().size();
 
     FrameData data;
     data.Set<CameraUniforms>(cameraData);
     data.Set<FrameUniforms>(frameData);
+    data.Set<Scene>(m_Scene);
 
     m_ImGui.BeginFrame();
     m_ImGui.DrawSettingPanel();
