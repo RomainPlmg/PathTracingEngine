@@ -11,7 +11,6 @@
 #include "PathTracingPass.hpp"
 #include "SDL3/SDL_events.h"
 
-
 Application::Application()
     : m_Sdl(SDL_INIT_VIDEO),
       m_Window("Path Tracer", 1280, 720),
@@ -83,8 +82,8 @@ void Application::Render(Frame& frame) {
 
     FrameUniforms frameData{};
     frameData.time = SDL_NS_TO_SECONDS(static_cast<double>(SDL_GetTicksNS()));
+    frameData.frameIndex = m_FrameIndex;
     frameData.sampleCount = m_SampleCount;
-    frameData.nbSpheres = m_Scene.GetSpheres().size();
 
     FrameData data;
     data.Set<CameraUniforms>(m_CameraState);
@@ -97,4 +96,5 @@ void Application::Render(Frame& frame) {
     m_Renderer.RenderFrame(frame, data);
 
     m_SampleCount++;
+    m_FrameIndex++;
 }

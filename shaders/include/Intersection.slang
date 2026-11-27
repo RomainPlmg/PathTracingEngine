@@ -1,5 +1,7 @@
 import Types;
 
+static const float EPSILON = 1e-4;
+
 HitInfo HitSphere(Ray ray, Sphere sphere) {
     /**************************************/
     /* Check intersection with the sphere */
@@ -43,13 +45,19 @@ HitInfo HitSphere(Ray ray, Sphere sphere) {
 
     float delta = b * b - 4 * a * c;
     if (delta < 0) {  // No solution
+        info.hit = false;
         info.dist = -1.0;
         return info;
     }
 
-    info.dist = (-b - sqrt(delta)) / 2 * a;
+    var x1 = (-b - sqrt(delta)) / (2 * a);
+    var x2 = (-b + sqrt(delta)) / (2 * a);
+
+    info.dist = x1 >= EPSILON ? x1 : x2;
+    info.hit = info.dist >= EPSILON ? true : false;
     info.point = ray.origin + ray.direction * info.dist;
     info.normal = normalize(info.point - sphere.center);
+    info.materialID = sphere.materialID;
 
     return info;
 }

@@ -1,6 +1,7 @@
 struct Sphere {
     float3 center;
     float radius;
+    uint materialID;
 };
 
 struct Ray {
@@ -9,7 +10,13 @@ struct Ray {
 };
 
 struct HitInfo {
+    bool hit;
     float dist;
     float3 point;
     float3 normal;
+    uint materialID;
+};
+
+struct Material {
+    float3 albedo;
 };

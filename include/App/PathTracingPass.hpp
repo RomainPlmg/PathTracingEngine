@@ -3,8 +3,8 @@
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <memory>
+#include <vector>
 
-#include "Camera.hpp"
 #include "ComputePipeline.hpp"
 #include "GpuBuffer.hpp"
 #include "RenderPass.hpp"
@@ -30,6 +30,8 @@ class PathTracingPass final : public RenderPass {
     Texture2D m_Canvas;
     std::unique_ptr<ComputePipeline> m_Pipeline;
     GpuBuffer m_Spheres;
+    GpuBuffer m_Materials;
+    std::vector<SDL_GPUBuffer*> m_Buffers;
     uint64_t m_UploadedVersion = 0;
     uint32_t m_SphereCount = 0;
 };

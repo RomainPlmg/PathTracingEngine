@@ -1,5 +1,7 @@
 #include "Texture2D.hpp"
 
+#include <utility>
+
 #include "GpuDevice.hpp"
 #include "SdlError.hpp"
 
@@ -23,7 +25,11 @@ Texture2D::Texture2D(const GpuDevice& device, const uint32_t width, const uint32
 }
 
 Texture2D::Texture2D(const GpuDevice& device, const SDL_GPUTextureCreateInfo& info)
-    : m_Device(device.GetHandle()), m_Handle(SDL_CreateGPUTexture(device.GetHandle(), &info)), m_Info(info) {}
+    : m_Device(device.GetHandle()), m_Handle(SDL_CreateGPUTexture(device.GetHandle(), &info)), m_Info(info) {
+    if (!m_Handle) {
+        ThrowSdlError("SDL_CreateGPUTexture failed");
+    }
+}
 
 Texture2D::~Texture2D() {
     if (m_Handle) {
@@ -31,13 +37,19 @@ Texture2D::~Texture2D() {
     }
 }
 
+Texture2D::Texture2D(Texture2D&& other) noexcept
+    : m_Device(std::exchange(other.m_Device, nullptr)),
+      m_Handle(std::exchange(other.m_Handle, nullptr)),
+      m_Info(other.m_Info) {}
+
 Texture2D& Texture2D::operator=(Texture2D&& other) noexcept {
     if (this != &other) {
-        if (m_Handle) {
+        if (m_Handle && m_Device) {
             SDL_ReleaseGPUTexture(m_Device, m_Handle);
         }
-        m_Handle = other.m_Handle;
-        other.m_Handle = nullptr;
+        m_Device = std::exchange(other.m_Device, nullptr);
+        m_Handle = std::exchange(other.m_Handle, nullptr);
+        m_Info = other.m_Info;
     }
     return *this;
 }
@@ -52,7 +64,7 @@ void Texture2D::Resize(uint32_t width, uint32_t height) {
     info.height = height;
 
     SDL_GPUTexture* newHandle = SDL_CreateGPUTexture(m_Device, &info);
-    if (!m_Handle) {
+    if (!newHandle) {
         ThrowSdlError("SDL_CreateGPUTexture failed");
     }
 

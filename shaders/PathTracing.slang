@@ -5,6 +5,9 @@ import Random;
 [[vk::binding(0, 0)]]
 StructuredBuffer<Sphere> Spheres;
 
+[[vk::binding(1, 0)]]
+StructuredBuffer<Material> Materials;
+
 [[vk::binding(0, 1)]]
 RWTexture2D<float4> Canvas;
 
@@ -17,8 +20,18 @@ cbuffer Camera {
 [[vk::binding(1, 2)]]
 cbuffer Frame {
     float Time;
+    uint FrameIndex;
     uint SampleCount;
+}
+
+[[vk::binding(2, 2)]]
+cbuffer Scene {
     uint NbSpheres;
+}
+
+float3 GetEnvironmentColour(Ray ray) {
+    float skyGradient = 0.5 * (ray.direction.y + 1);
+    return lerp(float3(1.0), float3(0.5, 0.7, 1.0), skyGradient);
 }
 
 Ray AcquireRay(float2 uv) {
@@ -40,29 +53,47 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
 
     uint randomState = (id.y * w + id.x);
     randomState = Pcg32(randomState);
-    randomState ^= SampleCount;
+    randomState ^= FrameIndex;
     randomState = Pcg32(randomState);
 
     float2 jitter = float2(Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
     float2 uv = ((id.xy + jitter) / float2(w, h)) * 2.0 - 1.0;
+    uv.y = -uv.y;
 
+    // MAIN LOOP, number of bounces
     Ray ray = AcquireRay(uv);
+    float3 throughput = 1.0;
+    float3 radiance = 0.0;
 
-    HitInfo info = {};
-    info.dist = 1e30;
-    for (var i = 0; i < NbSpheres; i++) {
-        HitInfo newInfo = HitSphere(ray, Spheres[i]);
+    for (uint bounce = 0; bounce < 4; bounce++) {
+        // Iterate on spheres to check the hit point
+        HitInfo info = {};
+        info.dist = 1e30;
+        for (uint i = 0; i < NbSpheres; i++) {
+            HitInfo newInfo = HitSphere(ray, Spheres[i]);
 
-        if (newInfo.dist >= 0 && newInfo.dist <= info.dist) {
-            info = newInfo;
+            if (newInfo.hit && newInfo.dist <= info.dist) {
+                info = newInfo;
+            }
         }
-    }
 
-    float3 c = info.dist >= 0 ? abs(info.normal) : float3(0.0);
+        if (!info.hit) {  // No hit
+            radiance += throughput * GetEnvironmentColour(ray);
+            break;
+        }
+
+        // Hit!
+        Material material = Materials[info.materialID];
+        throughput *= material.albedo;
+
+        // Prepare the ray for the next bounce
+        ray.origin = info.point + info.normal * EPSILON;
+        ray.direction = reflect(ray.direction, info.normal);  // Temporary, need to make a cosinus distribution
+    }
 
     // Accumulation
     float3 oldColor = Canvas[id.xy].rgb;
-    float3 newColor = lerp(oldColor, c, 1.0 / (SampleCount + 1));
+    float3 newColor = SampleCount == 0 ? radiance : lerp(oldColor, radiance, 1.0 / (SampleCount + 1));
 
     Canvas[id.xy] = float4(newColor, 1.0);
 }

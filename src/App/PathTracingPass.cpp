@@ -18,7 +18,8 @@ PathTracingPass::PathTracingPass(const GpuDevice& device, uint32_t width, uint32
                SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET |
                    SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE,
                SDL_GPU_TEXTUREFORMAT_R32G32B32A32_FLOAT),
-      m_Spheres(device, 4, SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ) {
+      m_Spheres(device, sizeof(Sphere), SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ),
+      m_Materials(device, sizeof(Material), SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ) {
     m_Pipeline = std::make_unique<ComputePipeline>(device, "./shaders/PathTracing.spv", "PathTraceMain");
 }
 
@@ -28,15 +29,27 @@ void PathTracingPass::Prepare(UploadQueue& uploads, const FrameData& data) {
         return;
     }
 
-    const auto bytes = std::as_bytes(scene.GetSpheres());
-    if (bytes.size() > m_Spheres.GetSize()) {
-        m_Spheres = GpuBuffer(m_Device, static_cast<uint32_t>(bytes.size()), SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ);
+    const auto sphereBytes = std::as_bytes(scene.GetSpheres());
+    const auto materialBytes = std::as_bytes(scene.GetMaterials());
+    if (sphereBytes.size() > m_Spheres.GetSize()) {
+        m_Spheres =
+            GpuBuffer(m_Device, static_cast<uint32_t>(sphereBytes.size()), SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ);
+    }
+    if (materialBytes.size() > m_Materials.GetSize()) {
+        m_Materials =
+            GpuBuffer(m_Device, static_cast<uint32_t>(materialBytes.size()), SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ);
     }
 
-    if (!bytes.empty()) {
-        uploads.Upload(m_Spheres, bytes);
+    if (!sphereBytes.empty()) {
+        uploads.Upload(m_Spheres, sphereBytes);
+    }
+    if (!materialBytes.empty()) {
+        uploads.Upload(m_Materials, materialBytes);
     }
 
+    m_Buffers.clear();
+    m_Buffers.push_back(m_Spheres.GetHandle());
+    m_Buffers.push_back(m_Materials.GetHandle());
     m_SphereCount = static_cast<uint32_t>(scene.GetSpheres().size());
     m_UploadedVersion = scene.GetVersion();
 }
@@ -45,13 +58,12 @@ void PathTracingPass::Execute(Frame& frame, const FrameData& data) {
     SDL_GPUStorageTextureReadWriteBinding canvaBinding{};
     canvaBinding.texture = m_Canvas.GetHandle();
 
-    SDL_GPUBuffer* buffers[] = {m_Spheres.GetHandle()};
-
     ComputeEncoder encoder(frame, std::span(&canvaBinding, 1));
     encoder.BindPipeline(*m_Pipeline);
     encoder.PushUniform(0, data.Get<CameraUniforms>());
     encoder.PushUniform(1, data.Get<FrameUniforms>());
-    encoder.BindStorageBuffers(0, buffers);
+    encoder.PushUniform(2, SceneUniforms{.nbSpheres = m_SphereCount});
+    encoder.BindStorageBuffers(0, m_Buffers);
     encoder.DispatchThreads(m_Canvas.GetWidth(), m_Canvas.GetHeight());
 }
 
