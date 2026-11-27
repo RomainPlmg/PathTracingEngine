@@ -3,7 +3,7 @@
 #include "imgui.h"
 
 RenderSettingsPanel::RenderSettingsPanel(const Renderer::Stats& rs, PathTracingPass::Settings& pt,
-                                         ToneMappingPass::Settings& tm)
+                                         PostProcessingPass::Settings& tm)
     : m_RS(rs), m_PT(pt), m_TM(tm) {}
 
 void RenderSettingsPanel::Draw() {

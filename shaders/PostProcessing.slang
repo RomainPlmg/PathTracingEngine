@@ -13,7 +13,7 @@ cbuffer Settings {
 
 [shader("compute")]
 [numthreads(16, 16, 1)]
-void ToneMapMain(uint3 id: SV_DispatchThreadID) {
+void PostProcessMain(uint3 id: SV_DispatchThreadID) {
     uint w, h;
     Canvas.GetDimensions(w, h);
     if (id.x >= w || id.y >= h)

@@ -8,13 +8,13 @@
 
 class GpuDevice;
 
-class ToneMappingPass final : public RenderPass {
+class PostProcessingPass final : public RenderPass {
    public:
     struct Settings {
         float exposure = 0.6f;
     };
 
-    ToneMappingPass(const GpuDevice& device, const Texture2D& input, uint32_t width, uint32_t height);
+    PostProcessingPass(const GpuDevice& device, const Texture2D& input, uint32_t width, uint32_t height);
 
     void Execute(Frame& frame, const FrameData& data) override;
 

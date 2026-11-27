@@ -19,8 +19,8 @@ add_slang_shader(PathTracer
 )
 
 add_slang_shader(PathTracer
-        SOURCE ${CMAKE_SOURCE_DIR}/shaders/ToneMapping.slang
-        ENTRY ToneMapMain
+        SOURCE ${CMAKE_SOURCE_DIR}/shaders/PostProcessing.slang
+        ENTRY PostProcessMain
         INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/shaders/include
 )
 

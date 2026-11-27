@@ -8,9 +8,10 @@
 #include "Data.hpp"
 #include "Frame.hpp"
 #include "FrameData.hpp"
+#include "PostProcessingPass.hpp"
 #include "RenderSettingsPanel.hpp"
 #include "SDL3/SDL_events.h"
-#include "ToneMappingPass.hpp"
+
 
 Application::Application()
     : m_Sdl(SDL_INIT_VIDEO),
@@ -20,12 +21,12 @@ Application::Application()
       m_Gui(m_Window, m_Device),
       m_Scene(Scene::CreateDefaultScene()) {
     auto& pathTracingPass = m_Renderer.AddPass<PathTracingPass>(m_Device, 1280u, 720u);
-    auto& toneMappingPass = m_Renderer.AddPass<ToneMappingPass>(m_Device, pathTracingPass.GetCanvas(), 1280u, 720u);
+    auto& postProcessingPass = m_Renderer.AddPass<PostProcessingPass>(m_Device, pathTracingPass.GetCanvas(), 1280u, 720u);
 
     m_Gui.AddPanel<RenderSettingsPanel>(m_Renderer.GetStats(), pathTracingPass.GetSettings(),
-                                        toneMappingPass.GetSettings());
+                                        postProcessingPass.GetSettings());
 
-    m_Renderer.SetOutput(&toneMappingPass.GetCanvas());
+    m_Renderer.SetOutput(&postProcessingPass.GetCanvas());
     m_Renderer.SetImGuiLayer(m_Gui.GetHandle());
 }
 
