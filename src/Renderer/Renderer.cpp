@@ -1,5 +1,7 @@
 #include "Renderer.hpp"
 
+#include <algorithm>
+
 #include "Frame.hpp"
 #include "GpuDevice.hpp"
 #include "ImGuiLayer.hpp"
@@ -10,6 +12,8 @@ Renderer::Renderer(const GpuDevice& device)
     LOG_INFO("Renderer created");
 
     m_Stats.apiName = SDL_GetGPUDeviceDriver(m_Device.GetHandle());
+    std::ranges::transform(m_Stats.apiName, m_Stats.apiName.begin(), [](unsigned char c) { return std::toupper(c); });
+
     SDL_PropertiesID props = SDL_GetGPUDeviceProperties(device.GetHandle());
     m_Stats.gpuName = SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_NAME_STRING, "Unknown GPU");
 }

@@ -4,6 +4,7 @@
 
 #include "Frame.hpp"
 #include "Log.hpp"
+#include "SDL3/SDL_gpu.h"
 #include "SdlError.hpp"
 #include "Window.hpp"
 

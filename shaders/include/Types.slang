@@ -19,4 +19,7 @@ struct HitInfo {
 
 struct Material {
     float3 albedo;
+    float roughness;
+    float3 emission;
+    float emissionStrength;
 };

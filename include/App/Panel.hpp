@@ -3,5 +3,5 @@
 class Panel {
    public:
     virtual ~Panel() = default;
-    virtual void Draw() = 0;
+    virtual bool Draw() = 0;
 };

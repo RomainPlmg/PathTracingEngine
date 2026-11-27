@@ -3,7 +3,7 @@
 Ordre recommandé : phases dans l'ordre, chacune améliore visiblement la démo.
 
 ## MVP (démo "potable")
-- [ ] Accumulation + rebonds + roulette russe + tonemapping
+- [x] Accumulation + rebonds + roulette russe + tonemapping
 - [ ] Diffus / métal / verre / émissif
 - [ ] Cornell Box + HDRI
 - [ ] NEE + MIS
@@ -16,7 +16,7 @@ Ordre recommandé : phases dans l'ordre, chacune améliore visiblement la démo.
 - [x] Accumulation progressive (buffer HDR `RGBA32F`, moyenne cumulative, compteur de samples)
 - [x] Reset de l'accumulation (caméra bouge / paramètre ImGui change)
 - [x] Rebonds multiples (`maxBounces` réglable, throughput)
-- [ ] Roulette russe
+- [x] Roulette russe
 - [x] Seed RNG par pixel + frame, sans corrélation visible
 - [x] Tonemapping (ACES ou AgX) + sRGB en sortie
 - [x] Anti-aliasing par jitter sous-pixel
@@ -70,7 +70,7 @@ Ordre recommandé : phases dans l'ordre, chacune améliore visiblement la démo.
 
 ## Phase 8 : Robustesse et packaging
 - [x] Zéro crash au resize / minimisation / alt-tab
-- [x] Validation layers propres
+- [ ] Validation layers propres
 - [ ] Erreurs lisibles (shader / GPU non supporté)
 - [x] Shaders compilés embarqués dans `assets/` (DXIL + SPIR-V/MSL si multiplateforme)
 - [x] Chemins relatifs pour les assets

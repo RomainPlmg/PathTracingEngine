@@ -2,7 +2,6 @@
 
 #include <concepts>
 #include <memory>
-#include <string>
 #include <vector>
 
 #include "ImGuiLayer.hpp"
@@ -24,14 +23,11 @@ class ImGuiPass {
     }
 
     void HandleEvent(const SDL_Event& event);
-    void Draw();
+    bool Draw();
 
     [[nodiscard]] const ImGuiLayer* GetHandle() const { return &m_Handle; }
 
    private:
     ImGuiLayer m_Handle;
     std::vector<std::unique_ptr<Panel>> m_Panels;
-
-    std::string m_APIName;
-    std::string m_GPUName;
 };

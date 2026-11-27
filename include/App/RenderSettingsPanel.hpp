@@ -7,12 +7,12 @@
 
 class RenderSettingsPanel final : public Panel {
    public:
-    RenderSettingsPanel(const Renderer::Stats& rs, PathTracingPass::Settings& pt, PostProcessingPass::Settings& tm);
+    RenderSettingsPanel(const Renderer::Stats& rs, PathTracingPass::Settings& pt, PostProcessingPass::Settings& pp);
 
-    void Draw() override;
+    bool Draw() override;
 
    private:
     const Renderer::Stats& m_RS;
     PathTracingPass::Settings& m_PT;
-    PostProcessingPass::Settings& m_TM;
+    PostProcessingPass::Settings& m_PP;
 };

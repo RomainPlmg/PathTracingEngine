@@ -90,13 +90,25 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
 
         // Hit!
         Material material = Materials[info.materialID];
+        radiance += throughput * material.emission * material.emissionStrength;
         throughput *= material.albedo;
+
+        // Russian roulette
+        if (bounce > 2) {
+            float p = max3(throughput.x, throughput.y, throughput.z);  // Probability based on the troughput
+            p = clamp(p, 0.05, 0.95);
+            float rr = Pcg32ToFloat(randomState);
+            if (rr > p)
+                break;
+            throughput /= p;
+        }
 
         // Prepare the ray for the next bounce
         ray.origin = info.point + info.normal * EPSILON;
-        // ray.direction = reflect(ray.direction, info.normal);  // Temporary, need to make a cosinus distribution
         ray.direction = RandomHemisphere(info.normal, randomState);
     }
+
+    if (any(isnan(radiance) || isinf(radiance))) return;
 
     // Accumulation
     float3 oldColor = Canvas[id.xy].rgb;

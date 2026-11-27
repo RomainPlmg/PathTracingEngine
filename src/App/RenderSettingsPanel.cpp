@@ -3,10 +3,12 @@
 #include "imgui.h"
 
 RenderSettingsPanel::RenderSettingsPanel(const Renderer::Stats& rs, PathTracingPass::Settings& pt,
-                                         PostProcessingPass::Settings& tm)
-    : m_RS(rs), m_PT(pt), m_TM(tm) {}
+                                         PostProcessingPass::Settings& pp)
+    : m_RS(rs), m_PT(pt), m_PP(pp) {}
 
-void RenderSettingsPanel::Draw() {
+bool RenderSettingsPanel::Draw() {
+    bool update = false;
+
     ImGui::Begin("Settings");
 
     ImGui::Text("%s, %dx%d", m_RS.gpuName.c_str(), static_cast<uint32_t>(m_RS.width),
@@ -14,5 +16,15 @@ void RenderSettingsPanel::Draw() {
     ImGui::Text("(%s) %.3f ms/frame (%d FPS)", m_RS.apiName.c_str(), m_RS.dt * 1000.0f,
                 static_cast<uint32_t>(m_RS.fps));
 
+    if (ImGui::CollapsingHeader("Path Tracing")) {
+        update = ImGui::SliderInt("Max Bounces", reinterpret_cast<int*>(&m_PT.maxBounces), 1, 32);
+    }
+
+    if (ImGui::CollapsingHeader("Post Processing")) {
+        ImGui::SliderFloat("Exposure", &m_PP.exposure, 0.01f, 1.0f);
+    }
+
     ImGui::End();
+
+    return update;
 }

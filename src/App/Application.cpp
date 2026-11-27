@@ -12,7 +12,6 @@
 #include "RenderSettingsPanel.hpp"
 #include "SDL3/SDL_events.h"
 
-
 Application::Application()
     : m_Sdl(SDL_INIT_VIDEO),
       m_Window("Path Tracer", 1280, 720),
@@ -21,7 +20,8 @@ Application::Application()
       m_Gui(m_Window, m_Device),
       m_Scene(Scene::CreateDefaultScene()) {
     auto& pathTracingPass = m_Renderer.AddPass<PathTracingPass>(m_Device, 1280u, 720u);
-    auto& postProcessingPass = m_Renderer.AddPass<PostProcessingPass>(m_Device, pathTracingPass.GetCanvas(), 1280u, 720u);
+    auto& postProcessingPass =
+        m_Renderer.AddPass<PostProcessingPass>(m_Device, pathTracingPass.GetCanvas(), 1280u, 720u);
 
     m_Gui.AddPanel<RenderSettingsPanel>(m_Renderer.GetStats(), pathTracingPass.GetSettings(),
                                         postProcessingPass.GetSettings());
@@ -97,7 +97,9 @@ void Application::Render(Frame& frame) {
     data.Set<FrameUniforms>(frameData);
     data.Set<Scene>(m_Scene);
 
-    m_Gui.Draw();
+    if (m_Gui.Draw()) {
+        m_SampleCount = 0;
+    }
 
     m_Renderer.RenderFrame(frame, data);
 

@@ -13,9 +13,12 @@ struct Sphere {
 static_assert(sizeof(Sphere) == 32);
 
 struct Material {
-    alignas(16) glm::vec3 albedo;
+    glm::vec3 albedo;
+    float roughness;
+    glm::vec3 emission;
+    float emissionStrength ;
 };
-static_assert(sizeof(Material) == 16);
+static_assert(sizeof(Material) == 32);
 
 class Scene {
    public:
