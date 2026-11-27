@@ -6,6 +6,11 @@ Texture2D<float4> Ref;
 [[vk::binding(0, 1)]]
 RWTexture2D<float4> Canvas;
 
+[[vk::binding(0, 2)]]
+cbuffer Settings {
+    float Exposure;
+}
+
 [shader("compute")]
 [numthreads(16, 16, 1)]
 void ToneMapMain(uint3 id: SV_DispatchThreadID) {
@@ -15,6 +20,7 @@ void ToneMapMain(uint3 id: SV_DispatchThreadID) {
         return;
 
     float3 c = Ref[id.xy].rgb;
+    c *= Exposure;
 
     float3 tm = ACESToneMapping(c);
     float3 srgb = LinearToSRGB(tm);

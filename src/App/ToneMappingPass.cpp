@@ -22,6 +22,7 @@ void ToneMappingPass::Execute(Frame& frame, const FrameData& /*data*/) {
 
     ComputeEncoder encoder(frame, std::span(&canvaBinding, 1));
     encoder.BindPipeline(*m_Pipeline);
+    encoder.PushUniform(0, m_Settings);
     encoder.BindStorageTextures(0, textures);
     encoder.DispatchThreads(m_Canvas.GetWidth(), m_Canvas.GetHeight());
 }

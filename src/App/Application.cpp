@@ -8,6 +8,7 @@
 #include "Data.hpp"
 #include "Frame.hpp"
 #include "FrameData.hpp"
+#include "RenderSettingsPanel.hpp"
 #include "SDL3/SDL_events.h"
 #include "ToneMappingPass.hpp"
 
@@ -16,13 +17,16 @@ Application::Application()
       m_Window("Path Tracer", 1280, 720),
       m_Device(m_Window),
       m_Renderer(m_Device),
-      m_ImGui(m_Window, m_Device),
+      m_Gui(m_Window, m_Device),
       m_Scene(Scene::CreateDefaultScene()) {
     auto& pathTracingPass = m_Renderer.AddPass<PathTracingPass>(m_Device, 1280u, 720u);
     auto& toneMappingPass = m_Renderer.AddPass<ToneMappingPass>(m_Device, pathTracingPass.GetCanvas(), 1280u, 720u);
 
+    m_Gui.AddPanel<RenderSettingsPanel>(m_Renderer.GetStats(), pathTracingPass.GetSettings(),
+                                        toneMappingPass.GetSettings());
+
     m_Renderer.SetOutput(&toneMappingPass.GetCanvas());
-    m_Renderer.SetImGuiLayer(m_ImGui.GetHandle());
+    m_Renderer.SetImGuiLayer(m_Gui.GetHandle());
 }
 
 void Application::Run() {
@@ -52,7 +56,7 @@ void Application::ProcessEvents() {
 
         m_Window.HandleEvent(event);
         m_Renderer.HandleEvent(event);
-        m_ImGui.HandleEvent(event);
+        m_Gui.HandleEvent(event);
     }
 }
 
@@ -92,8 +96,7 @@ void Application::Render(Frame& frame) {
     data.Set<FrameUniforms>(frameData);
     data.Set<Scene>(m_Scene);
 
-    m_ImGui.BeginFrame();
-    m_ImGui.DrawSettingPanel();
+    m_Gui.Draw();
 
     m_Renderer.RenderFrame(frame, data);
 

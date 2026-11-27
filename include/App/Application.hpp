@@ -31,7 +31,7 @@ class Application {
     Camera m_Camera;
     CameraController m_CameraController;
     CameraUniforms m_CameraState{};
-    ImGuiPass m_ImGui;
+    ImGuiPass m_Gui;
     uint32_t m_FrameIndex = 0;
     uint32_t m_SampleCount = 0;
     Scene m_Scene;

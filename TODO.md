@@ -18,7 +18,7 @@ Ordre recommandé : phases dans l'ordre, chacune améliore visiblement la démo.
 - [x] Rebonds multiples (`maxBounces` réglable, throughput)
 - [ ] Roulette russe
 - [x] Seed RNG par pixel + frame, sans corrélation visible
-- [ ] Tonemapping (ACES ou AgX) + sRGB en sortie
+- [x] Tonemapping (ACES ou AgX) + sRGB en sortie
 - [x] Anti-aliasing par jitter sous-pixel
 - [x] Resize fenêtre : recréer les textures + reset accumulation
 

@@ -62,6 +62,7 @@ void PathTracingPass::Execute(Frame& frame, const FrameData& data) {
     encoder.PushUniform(0, data.Get<CameraUniforms>());
     encoder.PushUniform(1, data.Get<FrameUniforms>());
     encoder.PushUniform(2, SceneUniforms{.nbSpheres = m_SphereCount});
+    encoder.PushUniform(3, m_Settings);
     encoder.BindStorageBuffers(0, m_Buffers);
     encoder.DispatchThreads(m_Canvas.GetWidth(), m_Canvas.GetHeight());
 }

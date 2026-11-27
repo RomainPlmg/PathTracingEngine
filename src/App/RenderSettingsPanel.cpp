@@ -1,0 +1,18 @@
+#include "RenderSettingsPanel.hpp"
+
+#include "imgui.h"
+
+RenderSettingsPanel::RenderSettingsPanel(const Renderer::Stats& rs, PathTracingPass::Settings& pt,
+                                         ToneMappingPass::Settings& tm)
+    : m_RS(rs), m_PT(pt), m_TM(tm) {}
+
+void RenderSettingsPanel::Draw() {
+    ImGui::Begin("Settings");
+
+    ImGui::Text("%s, %dx%d", m_RS.gpuName.c_str(), static_cast<uint32_t>(m_RS.width),
+                static_cast<uint32_t>(m_RS.height));
+    ImGui::Text("(%s) %.3f ms/frame (%d FPS)", m_RS.apiName.c_str(), m_RS.dt * 1000.0f,
+                static_cast<uint32_t>(m_RS.fps));
+
+    ImGui::End();
+}

@@ -30,6 +30,11 @@ cbuffer Scene {
     uint NbSpheres;
 }
 
+[[vk::binding(3, 2)]]
+cbuffer Settings {
+    uint MaxBounces;
+}
+
 float3 GetEnvironmentColour(Ray ray) {
     float skyGradient = saturate(ray.direction.y * 4);
     return lerp(float3(1.0), float3(0.2, 0.3, 1.0), skyGradient);
@@ -66,7 +71,7 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
     float3 throughput = 1.0;
     float3 radiance = 0.0;
 
-    for (uint bounce = 0; bounce < 8; bounce++) {
+    for (uint bounce = 0; bounce < MaxBounces; bounce++) {
         // Iterate on spheres to check the hit point
         HitInfo info = {};
         info.dist = 1e30;
