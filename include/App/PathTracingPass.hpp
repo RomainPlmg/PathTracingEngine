@@ -23,7 +23,7 @@ class PathTracingPass final : public RenderPass {
 
     void OnResize(uint32_t width, uint32_t height) override;
 
-    [[nodiscard]] const Texture2D& GetCanva() const { return m_Canvas; }
+    [[nodiscard]] const Texture2D& GetCanvas() const { return m_Canvas; }
 
    private:
     const GpuDevice& m_Device;

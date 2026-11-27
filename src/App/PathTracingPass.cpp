@@ -15,8 +15,7 @@
 PathTracingPass::PathTracingPass(const GpuDevice& device, uint32_t width, uint32_t height)
     : m_Device(device),
       m_Canvas(device, width, height,
-               SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET |
-                   SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE,
+               SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE | SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_READ,
                SDL_GPU_TEXTUREFORMAT_R32G32B32A32_FLOAT),
       m_Spheres(device, sizeof(Sphere), SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ),
       m_Materials(device, sizeof(Material), SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ) {

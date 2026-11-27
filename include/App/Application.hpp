@@ -5,6 +5,7 @@
 #include "Data.hpp"
 #include "GpuDevice.hpp"
 #include "ImGuiPass.hpp"
+#include "PathTracingPass.hpp"
 #include "Renderer.hpp"
 #include "Scene.hpp"
 #include "SdlContext.hpp"

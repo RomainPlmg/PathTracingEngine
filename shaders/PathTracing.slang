@@ -31,8 +31,8 @@ cbuffer Scene {
 }
 
 float3 GetEnvironmentColour(Ray ray) {
-    float skyGradient = 0.5 * (ray.direction.y + 1);
-    return lerp(float3(1.0), float3(0.5, 0.7, 1.0), skyGradient);
+    float skyGradient = saturate(ray.direction.y * 4);
+    return lerp(float3(1.0), float3(0.2, 0.3, 1.0), skyGradient);
 }
 
 Ray AcquireRay(float2 uv) {
