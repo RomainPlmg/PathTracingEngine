@@ -1,6 +1,5 @@
 import Types;
-
-static const float EPSILON = 1e-4;
+import Constants;
 
 HitInfo HitSphere(Ray ray, Sphere sphere) {
     /**************************************/

@@ -1,6 +1,7 @@
 import Intersection;
 import Types;
 import Random;
+import Constants;
 
 [[vk::binding(0, 0)]]
 StructuredBuffer<Sphere> Spheres;
@@ -65,7 +66,7 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
     float3 throughput = 1.0;
     float3 radiance = 0.0;
 
-    for (uint bounce = 0; bounce < 4; bounce++) {
+    for (uint bounce = 0; bounce < 8; bounce++) {
         // Iterate on spheres to check the hit point
         HitInfo info = {};
         info.dist = 1e30;
@@ -88,7 +89,8 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
 
         // Prepare the ray for the next bounce
         ray.origin = info.point + info.normal * EPSILON;
-        ray.direction = reflect(ray.direction, info.normal);  // Temporary, need to make a cosinus distribution
+        // ray.direction = reflect(ray.direction, info.normal);  // Temporary, need to make a cosinus distribution
+        ray.direction = RandomHemisphere(info.normal, randomState);
     }
 
     // Accumulation

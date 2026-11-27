@@ -15,15 +15,15 @@ Ordre recommandé : phases dans l'ordre, chacune améliore visiblement la démo.
 ## Phase 1 : Fondations du rendu
 - [x] Accumulation progressive (buffer HDR `RGBA32F`, moyenne cumulative, compteur de samples)
 - [x] Reset de l'accumulation (caméra bouge / paramètre ImGui change)
-- [ ] Rebonds multiples (`maxBounces` réglable, throughput)
+- [x] Rebonds multiples (`maxBounces` réglable, throughput)
 - [ ] Roulette russe
-- [ ] Seed RNG par pixel + frame, sans corrélation visible
+- [x] Seed RNG par pixel + frame, sans corrélation visible
 - [ ] Tonemapping (ACES ou AgX) + sRGB en sortie
-- [ ] Anti-aliasing par jitter sous-pixel
-- [ ] Resize fenêtre : recréer les textures + reset accumulation
+- [x] Anti-aliasing par jitter sous-pixel
+- [x] Resize fenêtre : recréer les textures + reset accumulation
 
 ## Phase 2 : Matériaux
-- [ ] Diffus Lambertien (cosine-weighted sampling)
+- [x] Diffus Lambertien (cosine-weighted sampling)
 - [ ] Métal (GGX ou fuzz), rugosité
 - [ ] Diélectrique : réfraction, Fresnel (Schlick), TIR
 - [ ] Émissif
@@ -69,12 +69,12 @@ Ordre recommandé : phases dans l'ordre, chacune améliore visiblement la démo.
 - [ ] Pause/reprise du rendu
 
 ## Phase 8 : Robustesse et packaging
-- [ ] Zéro crash au resize / minimisation / alt-tab
-- [ ] Validation layers propres
+- [x] Zéro crash au resize / minimisation / alt-tab
+- [x] Validation layers propres
 - [ ] Erreurs lisibles (shader / GPU non supporté)
-- [ ] Shaders compilés embarqués dans `assets/` (DXIL + SPIR-V/MSL si multiplateforme)
-- [ ] Chemins relatifs pour les assets
-- [ ] Build CMake reproductible
+- [x] Shaders compilés embarqués dans `assets/` (DXIL + SPIR-V/MSL si multiplateforme)
+- [x] Chemins relatifs pour les assets
+- [x] Build CMake reproductible
 - [ ] README (screenshots, build, contrôles)
 - [ ] Release zippée testée sur une autre machine
 
