@@ -2,6 +2,7 @@ import Intersection;
 import Types;
 import Random;
 import Constants;
+import Utils;
 
 [[vk::binding(0, 0)]]
 StructuredBuffer<Sphere> Spheres;
@@ -95,7 +96,7 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
 
         // Russian roulette
         if (bounce > 2) {
-            float p = max3(throughput.x, throughput.y, throughput.z);  // Probability based on the troughput
+            float p = max(throughput.x, max(throughput.y, throughput.z));  // Probability based on the troughput
             p = clamp(p, 0.05, 0.95);
             float rr = Pcg32ToFloat(randomState);
             if (rr > p)
@@ -104,8 +105,24 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
         }
 
         // Prepare the ray for the next bounce
-        ray.origin = info.point + info.normal * EPSILON;
-        ray.direction = RandomHemisphere(info.normal, randomState);
+        float3 N = info.normal;
+        float3 T, B;
+        BuildONB(N, T, B);
+
+        float3 Ve = -ray.direction;
+        float3 Ve_local = float3(dot(Ve, T), dot(Ve, B), dot(Ve, N));
+
+        float alpha = max(material.roughness * material.roughness, 1e-4);
+        float3 Ne_local = SampleGGXVNDF(Ve_local, alpha, alpha, Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
+        float3 Ne = normalize(Ne_local.x * T + Ne_local.y * B + Ne_local.z * N);
+
+        float3 wi = reflect(ray.direction, Ne);
+        if (dot(wi, N) <= 0.0)
+            break;
+
+        ray.origin = info.point + N * EPSILON;
+        ray.direction = normalize(wi);
+        // ray.direction = RandomHemisphere(info.normal, randomState);
     }
 
     if (any(isnan(radiance) || isinf(radiance))) return;

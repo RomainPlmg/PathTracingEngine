@@ -24,9 +24,9 @@ Ordre recommandé : phases dans l'ordre, chacune améliore visiblement la démo.
 
 ## Phase 2 : Matériaux
 - [x] Diffus Lambertien (cosine-weighted sampling)
-- [ ] Métal (GGX ou fuzz), rugosité
+- [x] Métal (GGX ou fuzz), rugosité
 - [ ] Diélectrique : réfraction, Fresnel (Schlick), TIR
-- [ ] Émissif
+- [x] Émissif
 - [ ] Buffer de matériaux GPU indexé par primitive, éditable via ImGui
 - [ ] (Bonus) BRDF PBR métal/rugosité unifiée
 

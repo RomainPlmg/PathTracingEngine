@@ -13,8 +13,8 @@ void Scene::AddMaterial(const Material& material) {
 Scene Scene::CreateDefaultScene() {
     Scene scene;
 
-    scene.AddMaterial({.albedo = {0.8f, 0.2f, 0.2f}, .roughness = 1.0f, .emission = {}, .emissionStrength = 0.0f});
-    scene.AddMaterial({.albedo = {0.2f, 0.8f, 0.2f}, .roughness = 1.0f, .emission = {0.2f, 0.8f, 0.2f}, .emissionStrength = 1.0f});
+    scene.AddMaterial({.albedo = {0.8f, 0.2f, 0.2f}, .roughness = 0.1f, .emission = {}, .emissionStrength = 0.0f});
+    scene.AddMaterial({.albedo = {0.2f, 0.8f, 0.2f}, .roughness = 1.0f, .emission = {}, .emissionStrength = 0.0f});
     scene.AddMaterial({.albedo = {1.0f, 1.0f, 1.0f}, .roughness = 1.0f, .emission = {}, .emissionStrength = 0.0f});
 
     scene.AddSphere({.center = {-2.0f, 0.0f, 5.0f}, .radius = 1.0f, .materialID = 0});
