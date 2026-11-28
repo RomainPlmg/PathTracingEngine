@@ -4,6 +4,7 @@
 
 #include "ComputeEncoder.hpp"
 #include "FrameData.hpp"
+#include "Log.hpp"
 
 PostProcessingPass::PostProcessingPass(const GpuDevice& device, const Texture2D& input, uint32_t width, uint32_t height)
     : m_Input(input),

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 
 #include "ComputePipeline.hpp"
@@ -10,8 +11,9 @@ class GpuDevice;
 
 class PostProcessingPass final : public RenderPass {
    public:
-    struct Settings {
+    struct alignas(16) Settings {
         float exposure = 0.6f;
+        uint32_t tonemap = true;
     };
 
     PostProcessingPass(const GpuDevice& device, const Texture2D& input, uint32_t width, uint32_t height);

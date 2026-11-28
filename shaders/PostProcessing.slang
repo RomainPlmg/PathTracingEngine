@@ -9,6 +9,7 @@ RWTexture2D<float4> Canvas;
 [[vk::binding(0, 2)]]
 cbuffer Settings {
     float Exposure;
+    bool Tonemap;
 }
 
 [shader("compute")]
@@ -22,8 +23,11 @@ void PostProcessMain(uint3 id: SV_DispatchThreadID) {
     float3 c = Ref[id.xy].rgb;
     c *= Exposure;
 
-    float3 tm = ACESToneMapping(c);
-    float3 srgb = LinearToSRGB(tm);
+    if (Tonemap) {
+        c = ACESToneMapping(c);
+    }
 
-    Canvas[id.xy] = float4(srgb, 1.0);
+    c = LinearToSRGB(c);
+
+    Canvas[id.xy] = float4(c, 1.0);
 }
