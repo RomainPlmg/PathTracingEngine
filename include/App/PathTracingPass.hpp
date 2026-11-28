@@ -17,6 +17,7 @@ class PathTracingPass final : public RenderPass {
    public:
     struct Settings {
         uint32_t maxBounces = 8;
+        uint32_t raysPerPixel = 1;
     };
 
     PathTracingPass(const GpuDevice& device, uint32_t width, uint32_t height);

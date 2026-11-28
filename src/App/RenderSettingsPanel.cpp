@@ -18,6 +18,7 @@ bool RenderSettingsPanel::Draw() {
 
     if (ImGui::CollapsingHeader("Path Tracing")) {
         update = ImGui::SliderInt("Max Bounces", reinterpret_cast<int*>(&m_PT.maxBounces), 1, 32);
+        update = ImGui::SliderInt("Rays Per Pixel", reinterpret_cast<int*>(&m_PT.raysPerPixel), 1, 32);
     }
 
     if (ImGui::CollapsingHeader("Post Processing")) {

@@ -34,6 +34,7 @@ cbuffer Scene {
 [[vk::binding(3, 2)]]
 cbuffer Settings {
     uint MaxBounces;
+    uint RaysPerPixel;
 }
 
 float3 GetEnvironmentColour(Ray ray) {
@@ -63,73 +64,81 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
     randomState ^= FrameIndex;
     randomState = Pcg32(randomState);
 
-    float2 jitter = float2(Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
-    float2 uv = ((id.xy + jitter) / float2(w, h)) * 2.0 - 1.0;
-    uv.y = -uv.y;
+    float3 totalRadiance = float3(0.0);
+    float3 oldColor = Canvas[id.xy].rgb;
 
-    // MAIN LOOP, number of bounces
-    Ray ray = AcquireRay(uv);
-    float3 throughput = 1.0;
-    float3 radiance = 0.0;
+    for (uint rayIdx = 0; rayIdx < RaysPerPixel; rayIdx++) {
+        float2 jitter = float2(Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
+        float2 uv = ((id.xy + jitter) / float2(w, h)) * 2.0 - 1.0;
+        uv.y = -uv.y;
 
-    for (uint bounce = 0; bounce < MaxBounces; bounce++) {
-        // Iterate on spheres to check the hit point
-        HitInfo info = {};
-        info.dist = 1e30;
-        for (uint i = 0; i < NbSpheres; i++) {
-            HitInfo newInfo = HitSphere(ray, Spheres[i]);
+        // MAIN LOOP, number of bounces
+        Ray ray = AcquireRay(uv);
+        float3 throughput = 1.0;
+        float3 radiance = 0.0;
 
-            if (newInfo.hit && newInfo.dist <= info.dist) {
-                info = newInfo;
+        for (uint bounce = 0; bounce < MaxBounces; bounce++) {
+            // Iterate on spheres to check the hit point
+            HitInfo info = {};
+            info.dist = 1e30;
+            for (uint i = 0; i < NbSpheres; i++) {
+                HitInfo newInfo = HitSphere(ray, Spheres[i]);
+
+                if (newInfo.hit && newInfo.dist <= info.dist) {
+                    info = newInfo;
+                }
             }
-        }
 
-        if (!info.hit) {  // No hit
-            radiance += throughput * GetEnvironmentColour(ray);
-            break;
-        }
-
-        // Hit!
-        Material material = Materials[info.materialID];
-        radiance += throughput * material.emission * material.emissionStrength;
-        throughput *= material.albedo;
-
-        // Russian roulette
-        if (bounce > 2) {
-            float p = max(throughput.x, max(throughput.y, throughput.z));  // Probability based on the troughput
-            p = clamp(p, 0.05, 0.95);
-            float rr = Pcg32ToFloat(randomState);
-            if (rr > p)
+            if (!info.hit) {  // No hit
+                radiance += throughput * GetEnvironmentColour(ray);
                 break;
-            throughput /= p;
+            }
+
+            // Hit!
+            Material material = Materials[info.materialID];
+            radiance += throughput * material.emission * material.emissionStrength;
+            throughput *= material.albedo;
+
+            // Russian roulette
+            if (bounce > 2) {
+                float p = max(throughput.x, max(throughput.y, throughput.z));  // Probability based on the troughput
+                p = clamp(p, 0.05, 0.95);
+                float rr = Pcg32ToFloat(randomState);
+                if (rr > p)
+                    break;
+                throughput /= p;
+            }
+
+            // Prepare the ray for the next bounce
+            float3 N = info.normal;
+            float3 T, B;
+            BuildONB(N, T, B);
+
+            float3 Ve = -ray.direction;
+            float3 Ve_local = float3(dot(Ve, T), dot(Ve, B), dot(Ve, N));
+
+            float alpha = max(material.roughness * material.roughness, 1e-4);
+            float3 Ne_local =
+                SampleGGXVNDF(Ve_local, alpha, alpha, Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
+            float3 Ne = normalize(Ne_local.x * T + Ne_local.y * B + Ne_local.z * N);
+
+            float3 wi = reflect(ray.direction, Ne);
+            if (dot(wi, N) <= 0.0)
+                break;
+
+            ray.origin = info.point + N * EPSILON;
+            ray.direction = normalize(wi);
+            // ray.direction = RandomHemisphere(info.normal, randomState);
         }
 
-        // Prepare the ray for the next bounce
-        float3 N = info.normal;
-        float3 T, B;
-        BuildONB(N, T, B);
+        if (any(isnan(radiance) || isinf(radiance)))
+            return;
 
-        float3 Ve = -ray.direction;
-        float3 Ve_local = float3(dot(Ve, T), dot(Ve, B), dot(Ve, N));
-
-        float alpha = max(material.roughness * material.roughness, 1e-4);
-        float3 Ne_local = SampleGGXVNDF(Ve_local, alpha, alpha, Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
-        float3 Ne = normalize(Ne_local.x * T + Ne_local.y * B + Ne_local.z * N);
-
-        float3 wi = reflect(ray.direction, Ne);
-        if (dot(wi, N) <= 0.0)
-            break;
-
-        ray.origin = info.point + N * EPSILON;
-        ray.direction = normalize(wi);
-        // ray.direction = RandomHemisphere(info.normal, randomState);
+        totalRadiance = lerp(totalRadiance, radiance, 1.0 / (rayIdx + 1));
     }
 
-    if (any(isnan(radiance) || isinf(radiance))) return;
-
     // Accumulation
-    float3 oldColor = Canvas[id.xy].rgb;
-    float3 newColor = SampleCount == 0 ? radiance : lerp(oldColor, radiance, 1.0 / (SampleCount + 1));
 
+    float3 newColor = SampleCount == 0 ? totalRadiance : lerp(oldColor, totalRadiance, 1.0 / (SampleCount + 1));
     Canvas[id.xy] = float4(newColor, 1.0);
 }
