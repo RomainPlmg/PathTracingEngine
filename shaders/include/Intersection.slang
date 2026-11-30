@@ -64,3 +64,54 @@ HitInfo HitSphere(Ray ray, Sphere sphere) {
 
     return info;
 }
+
+// Moller-Trumbore intersection, see https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
+HitInfo HitTriangle(Ray ray, Triangle triangle) {
+    HitInfo info;
+
+    float3 edge1 = triangle.V1.position - triangle.V0.position;
+    float3 edge2 = triangle.V2.position - triangle.V0.position;
+
+    float3 rayCrossE2 = cross(ray.direction, edge2);
+    float det = dot(edge1, rayCrossE2);
+
+    if (abs(det) < EPSILON) {
+        info.hit = false;
+        return info;
+    }
+
+    float invDet = 1.0 / det;
+    float3 s = ray.origin - triangle.V0.position;
+    float u = invDet * dot(s, rayCrossE2);
+
+    if (u < -EPSILON || u - 1 > EPSILON) {  // Ray passes outside edge2's bounds
+        info.hit = false;
+        return info;
+    }
+
+    float3 sCrossE1 = cross(s, edge1);
+    float v = invDet * dot(ray.direction, sCrossE1);
+
+    if (v < -EPSILON || u + v - 1 > EPSILON) {  // Ray passes outside edge1's bounds
+        info.hit = false;
+        return info;
+    }
+
+    // The ray line intersects with the triangle.
+    // We compute t to find where on the ray the intersection is.
+    float t = invDet * dot(edge2, sCrossE1);
+
+    if (t > EPSILON)  // Ray intersection
+    {
+        info.hit = true;
+        info.dist = t;
+        info.point = ray.origin + ray.direction * info.dist;
+        info.frontFace = dot(ray.direction, triangle.V0.normal) < 0;
+        info.normal = info.frontFace ? triangle.V0.normal : -triangle.V0.normal;
+        info.materialID = triangle.V0.materialID;
+    } else {  // This means that there is a line intersection but not a ray intersection.
+        info.hit = false;
+    }
+
+    return info;
+}

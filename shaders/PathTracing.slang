@@ -27,6 +27,12 @@ import Utils;
 StructuredBuffer<Sphere> Spheres;
 
 [[vk::binding(1, 0)]]
+StructuredBuffer<Vertex> Vertices;
+
+[[vk::binding(2, 0)]]
+StructuredBuffer<uint> Indices;
+
+[[vk::binding(3, 0)]]
 StructuredBuffer<Material> Materials;
 
 // HDR accumulation buffer. Holds the running average of the radiance of every pixel (linear colour space).
@@ -49,6 +55,8 @@ cbuffer Frame {
 [[vk::binding(2, 2)]]
 cbuffer Scene {
     uint NbSpheres;
+    uint NbVertices;
+    uint NbIndices;
 }
 
 [[vk::binding(3, 2)]]
@@ -116,6 +124,8 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
             // Closest intersection (brute force over all spheres)
             HitInfo info = {};
             info.dist = 1e30;
+
+            // Loop on spheres
             for (uint i = 0; i < NbSpheres; i++) {
                 HitInfo newInfo = HitSphere(ray, Spheres[i]);
 
@@ -124,9 +134,25 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
                 }
             }
 
+            // Loop on triangles
+            for (uint i = 0; i < NbIndices; i += 3) {
+                // Moller-Trumbore intersection
+                Triangle tri = {
+                    Vertices[Indices[i]],
+                    Vertices[Indices[i + 1]],
+                    Vertices[Indices[i + 2]],
+                };
+                HitInfo newInfo = HitTriangle(ray, tri);
+
+                if (newInfo.hit && newInfo.dist <= info.dist) {
+                    info = newInfo;
+                }
+            }
+
             // The ray escaped: it collects the sky light and the path ends
             if (!info.hit) {
-                radiance += throughput * GetEnvironmentColour(ray);
+                // radiance += throughput * GetEnvironmentColour(ray);
+                radiance += throughput * float3(0.02);
                 break;
             }
 

@@ -14,13 +14,3 @@ struct FrameUniforms {
     uint32_t frameIndex;
     uint32_t sampleCount;
 };
-
-struct SceneUniforms {
-    uint32_t nbSpheres;
-};
-
-struct GUIData {
-    std::string gpuName;
-    glm::uvec2 frameSize;
-    float deltaTime;
-};

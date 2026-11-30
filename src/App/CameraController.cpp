@@ -4,7 +4,7 @@
 #include "Input.hpp"
 #include "SDL3/SDL_keycode.h"
 
-constexpr float velocity = 15.0f;
+constexpr float velocity = 2.0f;
 
 CameraController::CameraController() { Input::GetMousePosition(&m_LastMousePos.x, &m_LastMousePos.y); }
 

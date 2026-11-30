@@ -37,8 +37,9 @@ class PathTracingPass final : public RenderPass {
     Settings m_Settings;
     std::unique_ptr<ComputePipeline> m_Pipeline;
     GpuBuffer m_Spheres;
+    GpuBuffer m_Vertices;
+    GpuBuffer m_Indices;
     GpuBuffer m_Materials;
     std::vector<SDL_GPUBuffer*> m_Buffers;
     uint64_t m_UploadedVersion = 0;
-    uint32_t m_SphereCount = 0;
 };

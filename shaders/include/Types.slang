@@ -4,6 +4,16 @@ struct Sphere {
     uint materialID;
 };
 
+struct Vertex {
+    float3 position;
+    float3 normal;
+    uint materialID;
+};
+
+struct Triangle {
+    Vertex V0, V1, V2;
+}
+
 struct Ray {
     float3 origin;
     float3 direction;
