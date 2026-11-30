@@ -91,13 +91,49 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
 
             if (!info.hit) {  // No hit
                 radiance += throughput * GetEnvironmentColour(ray);
+                // radiance += throughput * float3(1.0);
                 break;
             }
 
             // Hit!
             Material material = Materials[info.materialID];
             radiance += throughput * material.emission * material.emissionStrength;
-            throughput *= material.albedo;
+
+            float3 N = info.normal;
+            float3 T, B;
+            BuildONB(N, T, B);
+
+            float3 Ve = -ray.direction;
+            float3 Ve_local = float3(dot(Ve, T), dot(Ve, B), dot(Ve, N));
+
+            // Estimate probility P to have reflect or diffuse light
+            // Frenel estimated (N instead of Ne) because GGX has not been run to select microfacet
+            float3 FEst = SampleFresnel(material, Ve, N);
+            float P = max(FEst.x, max(FEst.y, FEst.z));
+            P = lerp(P, 1.0, material.metallic);
+            if (P < 1.0)
+                P = clamp(P, 0.1, 0.9);
+
+            float u = Pcg32ToFloat(randomState);
+
+            if (u < P) {  // Reflect branch
+                float alpha = max(material.roughness * material.roughness, 1e-4);
+                float3 Ne_local =
+                    SampleGGXVNDF(Ve_local, alpha, alpha, Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
+                float3 Ne = normalize(Ne_local.x * T + Ne_local.y * B + Ne_local.z * N);
+
+                float3 wi = reflect(ray.direction, Ne);
+                if (dot(wi, N) <= 0.0)
+                    break;
+
+                float3 F = SampleFresnel(material, Ve, Ne);
+
+                ray.direction = normalize(wi);
+                throughput *= F / P;
+            } else {  // Diffuse branch
+                ray.direction = RandomHemisphere(N, randomState);
+                throughput *= material.albedo * (1.0 - FEst) * (1.0 - material.metallic) / (1.0 - P);
+            }
 
             // Russian roulette
             if (bounce > 2) {
@@ -109,30 +145,11 @@ void PathTraceMain(uint3 id: SV_DispatchThreadID) {
                 throughput /= p;
             }
 
-            // Prepare the ray for the next bounce
-            float3 N = info.normal;
-            float3 T, B;
-            BuildONB(N, T, B);
-
-            float3 Ve = -ray.direction;
-            float3 Ve_local = float3(dot(Ve, T), dot(Ve, B), dot(Ve, N));
-
-            float alpha = max(material.roughness * material.roughness, 1e-4);
-            float3 Ne_local =
-                SampleGGXVNDF(Ve_local, alpha, alpha, Pcg32ToFloat(randomState), Pcg32ToFloat(randomState));
-            float3 Ne = normalize(Ne_local.x * T + Ne_local.y * B + Ne_local.z * N);
-
-            float3 wi = reflect(ray.direction, Ne);
-            if (dot(wi, N) <= 0.0)
-                break;
-
             ray.origin = info.point + N * EPSILON;
-            ray.direction = normalize(wi);
-            // ray.direction = RandomHemisphere(info.normal, randomState);
         }
 
         if (any(isnan(radiance) || isinf(radiance)))
-            return;
+            continue;
 
         totalRadiance = lerp(totalRadiance, radiance, 1.0 / (rayIdx + 1));
     }

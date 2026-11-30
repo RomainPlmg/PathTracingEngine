@@ -1,4 +1,5 @@
 import Constants;
+import Types;
 
 // Duff paper, see https://www.jcgt.org/published/0006/01/01/paper-lowres.pdf
 void BuildONB(float3 normal, out float3 tangent, out float3 bitangent) {
@@ -37,6 +38,14 @@ float3 SampleGGXVNDF(float3 Ve, float alpha_x, float alpha_y, float U1, float U2
     // Section 3.4: transforming the normal back to the ellipsoid configuration
     float3 Ne = normalize(float3(alpha_x * Nh.x, alpha_y * Nh.y, max(0.0, Nh.z)));
     return Ne;
+}
+
+float3 SampleFresnel(Material material, float3 viewDir, float3 normal) {
+    float3 F0 = lerp(0.04, material.albedo, material.metallic);
+    float cosTheta = dot(viewDir, normal);
+    float x = (1 - saturate(cosTheta));
+    // Schlick approximation
+    return F0 + (max(1.0 - material.roughness, F0) - F0) * (x * x * x * x * x);
 }
 
 // Tone mapping & Gamma correction. See https://code-note-vr.vercel.app/pathtracer-learning-tone-mapping

@@ -16,9 +16,10 @@ struct Material {
     glm::vec3 albedo;
     float roughness;
     glm::vec3 emission;
-    float emissionStrength ;
+    float emissionStrength;
+    alignas(16) float metallic;
 };
-static_assert(sizeof(Material) == 32);
+static_assert(sizeof(Material) == 48);
 
 class Scene {
    public:

@@ -22,4 +22,5 @@ struct Material {
     float roughness;
     float3 emission;
     float emissionStrength;
+    float metallic;
 };
