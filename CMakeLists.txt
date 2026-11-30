@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30.0)
-project(PlasmaEffect
+project(PathTracer
         VERSION 0.1.0
         DESCRIPTION "A software path tracer"
         LANGUAGES C CXX)

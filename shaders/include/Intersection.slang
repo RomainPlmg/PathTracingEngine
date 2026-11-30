@@ -55,7 +55,11 @@ HitInfo HitSphere(Ray ray, Sphere sphere) {
     info.dist = x1 >= EPSILON ? x1 : x2;
     info.hit = info.dist >= EPSILON ? true : false;
     info.point = ray.origin + ray.direction * info.dist;
-    info.normal = normalize(info.point - sphere.center);
+
+    float3 normal = normalize(info.point - sphere.center);
+    info.frontFace = dot(ray.direction, normal) < 0;
+    info.normal = info.frontFace ? normal : -normal;
+
     info.materialID = sphere.materialID;
 
     return info;

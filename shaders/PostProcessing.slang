@@ -27,7 +27,7 @@ void PostProcessMain(uint3 id: SV_DispatchThreadID) {
         c = ACESToneMapping(c);
     }
 
-    c = LinearToSRGB(c);
+    c = saturate(LinearToSRGB(c));
 
     Canvas[id.xy] = float4(c, 1.0);
 }

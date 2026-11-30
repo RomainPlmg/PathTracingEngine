@@ -10,7 +10,6 @@
 #include "FrameData.hpp"
 #include "PostProcessingPass.hpp"
 #include "RenderSettingsPanel.hpp"
-#include "SDL3/SDL_events.h"
 
 Application::Application()
     : m_Sdl(SDL_INIT_VIDEO),

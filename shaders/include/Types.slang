@@ -15,6 +15,7 @@ struct HitInfo {
     float3 point;
     float3 normal;
     uint materialID;
+    bool frontFace;
 };
 
 struct Material {

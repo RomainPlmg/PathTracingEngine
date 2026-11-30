@@ -14,7 +14,7 @@ Scene Scene::CreateDefaultScene() {
     Scene scene;
 
     scene.AddMaterial(
-        {.albedo = {0.8f, 0.2f, 0.2f}, .roughness = 0.1f, .emission = {}, .emissionStrength = 0.0f, .metallic = 1.0f});
+        {.albedo = {0.8f, 0.8f, 0.8f}, .roughness = 0.0f, .emission = {}, .emissionStrength = 0.0f, .metallic = 1.0f});
     scene.AddMaterial(
         {.albedo = {0.2f, 0.8f, 0.2f}, .roughness = 0.05f, .emission = {}, .emissionStrength = 0.0f, .metallic = 0.0f});
     scene.AddMaterial(

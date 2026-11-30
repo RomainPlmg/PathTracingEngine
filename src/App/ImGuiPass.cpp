@@ -33,7 +33,7 @@ bool ImGuiPass::Draw() {
     bool update = false;
     m_Handle.BeginFrame();
     for (auto& panel : m_Panels) {
-        update = panel->Draw();
+        update |= panel->Draw();
     }
 
     return update;

@@ -1,7 +1,22 @@
+/*
+ * Utils.slang
+ *
+ * Shading and colour helpers:
+ *   - orthonormal basis construction,
+ *   - GGX microfacet sampling and masking term,
+ *   - Fresnel reflectance,
+ *   - tone mapping and sRGB conversion.
+ */
+
 import Constants;
 import Types;
 
-// Duff paper, see https://www.jcgt.org/published/0006/01/01/paper-lowres.pdf
+// ---------------------------------------------------------------------------------------------------------------------
+// Geometry
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Builds two vectors (tangent, bitangent) that form an orthonormal basis with `normal`.
+// Branchless and stable for every direction, see Duff et al. https://www.jcgt.org/published/0006/01/01/paper-lowres.pdf
 void BuildONB(float3 normal, out float3 tangent, out float3 bitangent) {
     float sign = normal.z >= 0.0 ? 1.0 : -1.0;
 
@@ -12,17 +27,22 @@ void BuildONB(float3 normal, out float3 tangent, out float3 bitangent) {
     bitangent = float3(y, sign + normal.y * normal.y * a, -normal.y);
 }
 
-// Pick a visible facet based on the ray direction, see https://jcgt.org/published/0007/04/01/paper.pdf
-// Input Ve: view direction
-// Input alpha_x, alpha_y: roughness parameters
-// Input U1, U2: uniform random numbers
-// Output Ne: normal sampled with PDF D_Ve(Ne) = G1(Ve) * max(0, dot(Ve, Ne)) * D(Ne) / Ve.z
+// ---------------------------------------------------------------------------------------------------------------------
+// GGX microfacet model
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Picks a microfacet normal among the ones that are visible from the view direction (VNDF sampling).
+// Compared to sampling every microfacet, this wastes no sample on facets facing away from the viewer.
+// See https://jcgt.org/published/0007/04/01/paper.pdf
+//
+// Input Ve: view direction, in tangent space (the surface normal is +Z)
+// Input alpha_x, alpha_y: roughness parameters (alpha = roughness²). Equal values give an isotropic surface
+// Input U1, U2: uniform random numbers in [0, 1)
+// Output Ne: sampled microfacet normal, in tangent space, with PDF D_Ve(Ne) = G1(Ve) * max(0, dot(Ve, Ne)) * D(Ne) / Ve.z
 float3 SampleGGXVNDF(float3 Ve, float alpha_x, float alpha_y, float U1, float U2) {
     // Section 3.2: transforming the view direction to the hemisphere configuration
     float3 Vh = normalize(float3(alpha_x * Ve.x, alpha_y * Ve.y, Ve.z));
     // Section 4.1: orthonormal basis (with special case if cross product is zero)
-    // float3 T1, T2;
-    // BuildONB(Vh, T1, T2);
     float lensq = Vh.x * Vh.x + Vh.y * Vh.y;
     float3 T1 = lensq > 0 ? float3(-Vh.y, Vh.x, 0) * rsqrt(lensq) : float3(1, 0, 0);
     float3 T2 = cross(Vh, T1);
@@ -40,15 +60,34 @@ float3 SampleGGXVNDF(float3 Ve, float alpha_x, float alpha_y, float U1, float U2
     return Ne;
 }
 
-float3 SampleFresnel(Material material, float3 viewDir, float3 normal) {
+// Smith masking function for GGX: fraction of the microfacets visible from direction `w` (0 = hidden, 1 = visible).
+// `N` is the macroscopic (geometric) surface normal.
+float G1(float3 N, float3 w, float alpha) {
+    float NdotW = dot(N, w);
+    if (NdotW <= 0.0)
+        return 0.0;
+
+    float NdotW2 = NdotW * NdotW;
+    float alpha2 = alpha * alpha;
+    float denom = NdotW + sqrt(NdotW2 + alpha2 * max(0.0, 1.0 - NdotW2));
+    return (2.0 * NdotW) / denom;
+}
+
+// Fresnel reflectance (Schlick approximation): proportion of light that is reflected specularly.
+// F0 is the reflectance when looking straight at the surface: ~4% for dielectrics, the albedo for metals.
+float3 EvaluateFresnel(Material material, float3 viewDir, float3 normal) {
     float3 F0 = lerp(0.04, material.albedo, material.metallic);
     float cosTheta = dot(viewDir, normal);
     float x = (1 - saturate(cosTheta));
-    // Schlick approximation
-    return F0 + (max(1.0 - material.roughness, F0) - F0) * (x * x * x * x * x);
+    return F0 + (1.0 - F0) * (x * x * x * x * x);
 }
 
-// Tone mapping & Gamma correction. See https://code-note-vr.vercel.app/pathtracer-learning-tone-mapping
+// ---------------------------------------------------------------------------------------------------------------------
+// Colour
+// ---------------------------------------------------------------------------------------------------------------------
+
+// ACES filmic tone mapping (Narkowicz fit): compresses HDR values into [0, 1].
+// See https://code-note-vr.vercel.app/pathtracer-learning-tone-mapping
 float3 ACESToneMapping(float3 c) {
     float x = 2.51;
     float y = 0.03;
@@ -58,6 +97,7 @@ float3 ACESToneMapping(float3 c) {
     return clamp((c * (x * c + y)) / (c * (z * c + a) + b), 0.0, 1.0);
 }
 
+// Linear colour -> sRGB (gamma ~2.2 curve), to apply last, right before writing to the screen.
 float3 LinearToSRGB(float3 c) {
     return lerp(12.92 * c, 1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
